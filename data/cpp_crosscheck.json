@@ -16,5 +16,6 @@
   "t3_lf_residual": -9.850116333909309e-05,
   "t4_Delta_scr_star_mc2": 0.001051139605877669,
   "t4_Delta_scr_star_keV": 0.5371312349069024,
-  "t4_Delta_D_star_keV": 15.72292570358617
+  "t4_Delta_D_star_keV": 15.72292570358617,
+  "t4_vosk_Z175_pct": -0.7192853575505587
 }

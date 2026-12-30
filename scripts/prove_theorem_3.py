@@ -776,7 +776,11 @@ def main():
             dR_fig3 = dIm_fig3 / (G.ALPHA * row1["Im_E"])
             dR_wk = dIm_wk / (G.ALPHA * row1["Im_E"])
             v_pos = math.sqrt(2.0 * row1["Delta"] + row1["Delta"] ** 2) / (1.0 + row1["Delta"])
-            scr_pct = (math.exp(2.0 * math.pi * G.ALPHA / v_pos) - 1.0) * 100.0
+            za_z = Z * G.ALPHA
+            zam_z = (Z - 1.0) * G.ALPHA
+            d_sqrt_z = math.sqrt(za_z * za_z - 1.0) - math.sqrt(zam_z * zam_z - 1.0)
+            scr_no_inner_pct = (math.exp(2.0 * math.pi * G.ALPHA / v_pos) - 1.0) * 100.0
+            scr_pct = (math.exp(2.0 * math.pi * G.ALPHA / v_pos - 2.0 * math.pi * d_sqrt_z) - 1.0) * 100.0
             phys_shift_pct = (s_from_ue * Re_tot_fig3 / row1["Im_E"]) * 100.0
             phys_shift_unc_pct = (abs(s_from_ue) * fig3_unc / row1["Im_E"]) * 100.0
             cs_excess_pct = ((dE_pole.imag - s_from_ue * dE_pole.real) / row1["Im_E"]) * 100.0
@@ -800,6 +804,7 @@ def main():
                 "rev2_zay_Im_SE_VP_pct": im_tot_zay_pct,
                 "rev2_indep_minus_tabI_pct_pts": (phys_shift_pct + cs_excess_pct) - im_tot_zay_pct,
                 "rev2_screening_Z_minus_1_WKB_pct": scr_pct,
+                "rev2_screening_singular_only_pct": scr_no_inner_pct,
             })
         z_table.append(entry)
         print(f"  Z={Z:5.1f}: Ue={dE_ue.real:+.5f}{dE_ue.imag:+.3e}i (R_Ue={entry['R_Ue']:+.1f}), pole={dE_pole.real:+.5f}{dE_pole.imag:+.3e}i (ratio={entry['pole_Im_over_sRe']:.3f})")

@@ -269,12 +269,13 @@ double dirac_rk4_log_deriv(double Z, double E, double r_match) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::cerr << "Usage: crosscheck <Z_cr> <dE_rad_mc2>\n";
+    if (argc != 4) {
+        std::cerr << "Usage: crosscheck <Z_cr> <dE_rad_mc2> <Delta_175>\n";
         return 2;
     }
     double zcr_in = std::stod(argv[1]);
     double dE_in = std::stod(argv[2]);
+    double d175_in = std::stod(argv[3]);
     GLRule gl = make_gl(64);
     // T1: 2*pi*eta(Delta) and derivative at Delta=0.1, Z=175
     double D = 0.1, za = 175.0 * kAlpha;
@@ -306,6 +307,10 @@ int main(int argc, char** argv) {
     double d_scr_mc2 = 2.0 * kPi * kPi * kAlpha * kAlpha;
     double d_scr_keV = d_scr_mc2 * kMeKeV;
     double d_D_keV = std::pow(kPi * zcr_in * kAlpha * std::abs(dE_in) / std::sqrt(2.0), 2.0 / 3.0) * kMeKeV;
+    double v175 = std::sqrt(2.0 * d175_in + d175_in * d175_in) / (1.0 + d175_in);
+    double za175 = 175.0 * kAlpha, zam175 = 174.0 * kAlpha;
+    double d_sqrt175 = std::sqrt(za175 * za175 - 1.0) - std::sqrt(zam175 * zam175 - 1.0);
+    double vosk_z175_pct = (std::exp(2.0 * kPi * kAlpha / v175 - 2.0 * kPi * d_sqrt175) - 1.0) * 100.0;
 
     std::ofstream out("data/cpp_crosscheck.json");
     out << std::setprecision(16);
@@ -327,7 +332,8 @@ int main(int argc, char** argv) {
         << "  \"t3_lf_residual\": " << res.lf_residual << ",\n"
         << "  \"t4_Delta_scr_star_mc2\": " << d_scr_mc2 << ",\n"
         << "  \"t4_Delta_scr_star_keV\": " << d_scr_keV << ",\n"
-        << "  \"t4_Delta_D_star_keV\": " << d_D_keV << "\n"
+        << "  \"t4_Delta_D_star_keV\": " << d_D_keV << ",\n"
+        << "  \"t4_vosk_Z175_pct\": " << vosk_z175_pct << "\n"
         << "}\n";
     out.close();
     std::cout << "C++17 crosscheck wrote data/cpp_crosscheck.json\n";

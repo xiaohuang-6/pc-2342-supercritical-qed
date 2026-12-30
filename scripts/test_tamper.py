@@ -1,4 +1,4 @@
-"""Adversarial tamper test suite (37 tests) for PC-2342."""
+"""Adversarial tamper test suite (38 tests) for PC-2342."""
 import copy
 import json
 import math
@@ -110,6 +110,8 @@ def main():
             raise ValueError("Delta_scr* out of bounds")
         if not sc.get("screening_wkb_derivation_verified", False):
             raise ValueError("Screening WKB derivation flag tampered")
+        if not (-2.0 < sc["Z175_point_Vosk_screening_pct"] < 0.0):
+            raise ValueError("Full Voskresensky Z=175 screening out of bounds")
         if not (sc["Delta_res_star_eV"] < 10.0):
             raise ValueError("Delta_res* out of bounds")
         # Audit & C++ invariants
@@ -199,8 +201,9 @@ def main():
 
     mut("36_Fig3_indep_pred_bad", "t3", lambda d: next(x for x in d["t3"]["z_table_1s"] if abs(x["Z"] - 175.0) < 0.01).__setitem__("R_1s_indep_rel_diff_pct", 25.0))
     mut("37_Scr_WKB_deriv_false", "t4", lambda d: d["t4"]["scales_and_wkb"].__setitem__("screening_wkb_derivation_verified", False))
+    mut("38_Vosk_full_Z175_old_plus691", "t4", lambda d: d["t4"]["scales_and_wkb"].__setitem__("Z175_point_Vosk_screening_pct", 6.91))
 
-    assert len(tests) == 37 and all(t["rejected"] for t in tests)
+    assert len(tests) == 38 and all(t["rejected"] for t in tests)
     print(f"Tamper suite PASS: {len(tests)}/{len(tests)} adversarial checks rejected")
 
 

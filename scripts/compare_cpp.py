@@ -26,7 +26,8 @@ def main():
 
     z_cr = t1["models"]["A"]["Z_cr_1s"]
     dE_rad = t3["delta_E_rad_Zcr_est"]
-    subprocess.run(["./cpp/crosscheck", f"{z_cr:.16g}", f"{dE_rad:.16g}"], check=True)
+    d_175 = t4["scales_and_wkb"]["Z175_Delta_used"]
+    subprocess.run(["./cpp/crosscheck", f"{z_cr:.16g}", f"{dE_rad:.16g}", f"{d_175:.16g}"], check=True)
     with open("data/cpp_crosscheck.json") as f:
         cpp = json.load(f)
 
@@ -73,7 +74,8 @@ def main():
     e4_scr = rel_err(cpp["t4_Delta_scr_star_mc2"], sc["Delta_scr_star_mc2"])
     e4_scr_k = rel_err(cpp["t4_Delta_scr_star_keV"], sc["Delta_scr_star_keV"])
     e4_D = rel_err(cpp["t4_Delta_D_star_keV"], sc["Delta_D_star_keV"])
-    max_t4 = max(e4_scr, e4_scr_k, e4_D)
+    e4_vosk = rel_err(cpp["t4_vosk_Z175_pct"], sc["Z175_point_Vosk_screening_pct"])
+    max_t4 = max(e4_scr, e4_scr_k, e4_D, e4_vosk)
     assert max_t4 < 1e-14, f"T4 mismatch: {max_t4}"
 
     summary = {

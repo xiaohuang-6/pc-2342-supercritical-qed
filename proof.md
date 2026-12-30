@@ -102,22 +102,29 @@ We then forward-predict $\mathcal{R}_{1s}^{\rm pred}$ and compare against Table 
 
 ---
 
-## Theorem 4 — Consistent Non-Uniformity Atlas & Screening WKB Derivation
+## Theorem 4 — Consistent Non-Uniformity Atlas & Full Voskresensky Screening Derivation
 
 Short-range WKB barrier integrals $\int_{r_1}^\infty r^{-p}/\sqrt{r^{-1}}\,dr$ converge iff $p > 3/2$ (AMM $p=2$: $2/\sqrt{r_1}$; Lamb $p=3$: $2/(3r_1^{3/2})$; WK $p=5$: $2/(7r_1^{7/2})$; Uehling: $e^{-2r}$).
 
-**Derivation of the asymptotic screening factor $\exp(+2\pi\alpha/v)$:** From the relativistic Coulomb WKB tunneling exponent $2\pi\eta_Z(\Delta) = 2\pi Z\alpha/v(\Delta)$, $v(\Delta) = \sqrt{2\Delta + \Delta^2}/(1+\Delta)$ (Popov 1971; Zel'dovich & Popov 1972; Voskresensky `arXiv:2102.07182`, Eqs. (84) & (110)), the created localized $1s_{1/2}$ electron reduces the nuclear charge felt by the escaping positron at $r \gg \langle r_{1s}\rangle$ from $Z$ to $Z - 1$. At matched physical detuning $\Delta$, SymPy verifies:
-$$-2\pi\eta_{Z-1}(\Delta) - \bigl(-2\pi\eta_Z(\Delta)\bigr) = +\frac{2\pi\alpha}{v(\Delta)} \implies \frac{\Gamma_{Z-1}^{\rm WKB}(\Delta)}{\Gamma_Z^{\rm WKB}(\Delta)} = \exp\!\left(+\frac{2\pi\alpha}{v(\Delta)}\right).$$
-Setting $2\pi\alpha/v(\Delta_{\rm scr}^*) = 1$ gives the nonrelativistic limit $\Delta_{\rm scr}^* = 2\pi^2\alpha^2$ (exact relativistic root $1/\sqrt{1-(2\pi\alpha)^2}-1 = 0.5380\,\mathrm{keV}$). **Important finite-radius caveat:** This is the *static asymptotic* ($r_{\rm turn} = Z\alpha/\Delta \gg \langle r_{1s}\rangle$) barrier-screening shift — distinct from the free-wave attractive Sommerfeld prefactor and omitting dynamical $e^-e^+$ ladder QED. Direct numerical WKB integration using the actual Model A critical $1s_{1/2}$ radial density $\Phi_{1s}(r)$ yields:
-- $\Delta = 0.01$ ($r_2 = 123.6$): `exact/asymp = 0.7810` (`1s-WKB = +29.06%` vs `asymp = +38.63%`);
-- $\Delta = 0.05$ ($r_2 = 24.7$): `exact/asymp = 0.5182` (`+8.10%` vs `+16.23%`);
-- $\Delta = 0.10$ ($r_2 = 12.4$): `exact/asymp = 0.3313` (`+3.71%` vs `+11.63%`);
-- $\Delta = 0.3743$ ($Z = 175$, $r_2 = 3.30$): `exact/asymp = -0.1844` (`-1.22%` vs `+6.91%`).
+**Derivation of the full point-charge $Z \to Z - 1$ screening factor (Voskresensky Eqs. (83)/(84)/(110)):** In Voskresensky (`arXiv:2102.07182`, Eqs. (84) & (110); `m = 1, |\kappa| = 1, \zeta = Z\alpha, \rho = 1/\zeta`), the relativistic Coulomb WKB barrier exponent contains **both** the momentum term and the inner-turning-point term $-(1 - \rho^2)^{1/2}$:
+$$I(Z, \Delta) = 2\pi\!\left(\frac{Z\alpha}{v(\Delta)} - \sqrt{(Z\alpha)^2 - 1}\right), \qquad v(\Delta) = \frac{\sqrt{2\Delta + \Delta^2}}{1 + \Delta}.$$
+Replacing $Z \to Z - 1$ at matched physical detuning $\Delta$, SymPy verifies identically (`sp.expand == 0`):
+$$\frac{W_{Z-1}(\Delta)}{W_Z(\Delta)} = \exp\!\left\{\frac{2\pi\alpha}{v(\Delta)} - 2\pi\!\left[\sqrt{(Z\alpha)^2 - 1} - \sqrt{((Z-1)\alpha)^2 - 1}\right]\right\}.$$
+At $Z = 175$ ($\Delta = 0.374304$), the inner-barrier subtraction $-2\pi[\sqrt{(Z\alpha)^2 - 1} - \sqrt{((Z-1)\alpha)^2 - 1}] = -0.07406$ offsets the singular term $+2\pi\alpha/v = +0.06684$, giving a **full point-charge ratio of `-0.72%`** (ISO C++17 cross-check `6.19e-16`), revising our earlier singular-only `+6.91%` figure that omitted $-(1-\rho^2)^{1/2}$.
 
-Thus `+6.91%` at $Z = 175$ is strictly an **asymptotic point-screened estimate**, not a finite-$1s$ or full-QED value: at $Z = 175$, $r_2 = 3.30\,\lambdabar_C$ is comparable to $\langle r_{1s}\rangle$ and the inner-barrier $\sqrt{(Z\alpha)^2 - 1}$ shift competes with $1/v$.
+**Comparison with numerical finite-$1s$ WKB integration (`|\kappa| = 1`, `CubicSpline`):** Using the actual Model A critical $1s_{1/2}$ radial density $\Phi_{1s}(r)$ inside Voskresensky Eq. (83) ($p^{*2}(r) = (E - V)^2 - 1 - 1/r^2$; unscreened integral verified against analytic $I(Z_{\rm cr}, \Delta)$ to `< 1e-6`, zero `IntegrationWarning`, with fixed `tail_inv` `* dr` factor and assertion $\Phi_{1s}(r) \le 1/r$):
+
+| $\Delta$ [$m_e c^2$] | Full Vosk. ($Z_{\rm cr}$) [%] | Finite-$1s$ WKB [%] | Diff (`1s - Vosk.`) [pp] | Singular-only $2\pi\alpha/v$ [%] |
+|---:|---:|---:|---:|---:|
+| `0.0100` | `+28.17` | `+28.92` | `+0.75` | `+38.63` |
+| `0.0500` | `+7.46` | `+8.11` | `+0.65` | `+16.23` |
+| `0.1000` | `+3.21` | `+3.87` | `+0.66` | `+11.63` |
+| `0.3743` | `-1.15` | `-0.35` | `+0.81` | `+6.91` |
+
+The full point-charge Voskresensky formula reproduces the finite-$1s$-density WKB values uniformly to **`+0.65` to `+0.81` percentage points** across all four detunings (a `~10x`–`30x` smaller residual than omitting $-(1-\rho^2)^{1/2}$). The small positive offset reflects reduced $1s$ screening inside $r_1 \sim 0.16\text{–}0.21\,\lambdabar_C$ ($\Phi_{1s}(r) < 1/r$); dynamical $e^-e^+$ ladder QED remains open.
 
 Exact breakdown scales (80-dps Arb, Model A, 600-dpi interpolated $\delta E_{\rm rad}(Z_{\rm cr}) = -0.001965\,m_e c^2 = -1.0043\,\mathrm{keV}$, $\delta Z_{\rm cr} = -0.03172$):
-- Asymptotic $Z \to Z - 1$ screening: $\Delta_{\rm scr}^* = 2\pi^2\alpha^2 = 1.0511\times 10^{-3}\,m_e c^2 = 0.5371\,\mathrm{keV}$ (exact relativistic `0.5380 keV`; CODATA 2018 vs 2022 rel diff `1.36e-9`).
+- Leading singular $Z \to Z - 1$ screening scale ($2\pi\alpha/v = 1$): $\Delta_{\rm scr}^* = 2\pi^2\alpha^2 = 1.0511\times 10^{-3}\,m_e c^2 = 0.5371\,\mathrm{keV}$ (exact relativistic `0.5380 keV`; full Voskresensky $Z_{\rm cr}$ exponent `= 1` root `0.4625 keV`; CODATA 2018 vs 2022 rel diff `1.36e-9`).
 - Physical fixed-$Z$ radiative shift: $\Delta_D^* = 0.03077\,m_e c^2 = 15.7229\,\mathrm{keV}$ (sensitivity across $\delta E_{\rm rad} \in [-0.5, -2.0]\,\mathrm{keV}$: `9.88` to `24.89 keV`).
 - Restricted one-particle residual $Z_{\rm cr}$ shift: $\Delta_{\rm res}^* = 2\pi^2(\alpha\,\delta Z_{\rm cr})^2 = 0.5404\,\mathrm{eV}$.
 - Non-Hermitian CS-pole residue artifact (absent in `[2]`/`[4]`): $\Delta_{\rm CS}^* = 85.45\,\mathrm{keV}$.

@@ -56,10 +56,10 @@
       "id": "AUD-05",
       "kind": "checked_by_calculation",
       "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C (model scope)",
-      "summary": "At Z=175, CS-pole excess (-22.35%) exceeds static Z->Z-1 WKB screening (+6.91%) in magnitude; absent in fixed real-axis bare-vacuum packet [4] and unitary Lang-Firsov model (full in-in QED remains open).",
+      "summary": "At Z=175, CS-pole excess (-22.35%) exceeds full Voskresensky Z->Z-1 screening (-0.72%) in magnitude; absent in fixed real-axis bare-vacuum packet [4] and unitary Lang-Firsov model (full in-in QED remains open).",
       "computed": {
         "cs_pole_excess_pct": -22.34810259306873,
-        "screening_Z_minus_1_WKB_pct": 6.912622249101008,
+        "screening_Z_minus_1_WKB_pct": -0.7192853575505587,
         "z171_lin_factor_cs": -2.34651039696625
       },
       "flagged": true

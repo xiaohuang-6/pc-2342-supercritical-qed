@@ -266,7 +266,8 @@
       "rev2_sum_indep_pct": -18.293533793562123,
       "rev2_zay_Im_SE_VP_pct": -18.20945859435431,
       "rev2_indep_minus_tabI_pct_pts": -0.08407519920781326,
-      "rev2_screening_Z_minus_1_WKB_pct": 6.912622249101008
+      "rev2_screening_Z_minus_1_WKB_pct": -0.7192853575505587,
+      "rev2_screening_singular_only_pct": 6.912622249101008
     },
     {
       "Z": 180.0,
@@ -304,7 +305,8 @@
       "rev2_sum_indep_pct": -5.9959791871724235,
       "rev2_zay_Im_SE_VP_pct": -6.085926596361837,
       "rev2_indep_minus_tabI_pct_pts": 0.08994740918941346,
-      "rev2_screening_Z_minus_1_WKB_pct": 5.73933149948207
+      "rev2_screening_Z_minus_1_WKB_pct": -1.506794621209695,
+      "rev2_screening_singular_only_pct": 5.73933149948207
     },
     {
       "Z": 185.0,
@@ -342,7 +344,8 @@
       "rev2_sum_indep_pct": -2.966797684390292,
       "rev2_zay_Im_SE_VP_pct": -2.8938549397251783,
       "rev2_indep_minus_tabI_pct_pts": -0.07294274466511386,
-      "rev2_screening_Z_minus_1_WKB_pct": 5.296446216659434
+      "rev2_screening_Z_minus_1_WKB_pct": -1.672671483615218,
+      "rev2_screening_singular_only_pct": 5.296446216659434
     },
     {
       "Z": 190.0,
@@ -380,7 +383,8 @@
       "rev2_sum_indep_pct": -1.7066506223963924,
       "rev2_zay_Im_SE_VP_pct": -0.662441306209071,
       "rev2_indep_minus_tabI_pct_pts": -1.0442093161873214,
-      "rev2_screening_Z_minus_1_WKB_pct": 5.076936505612073
+      "rev2_screening_Z_minus_1_WKB_pct": -1.6719752318674286,
+      "rev2_screening_singular_only_pct": 5.076936505612073
     },
     {
       "Z": 195.0,
@@ -418,7 +422,8 @@
       "rev2_sum_indep_pct": -1.0283897226978367,
       "rev2_zay_Im_SE_VP_pct": 0.0991703591142727,
       "rev2_indep_minus_tabI_pct_pts": -1.1275600818121094,
-      "rev2_screening_Z_minus_1_WKB_pct": 4.952952113232434
+      "rev2_screening_Z_minus_1_WKB_pct": -1.6137074488079661,
+      "rev2_screening_singular_only_pct": 4.952952113232434
     },
     {
       "Z": 200.0,
@@ -456,7 +461,8 @@
       "rev2_sum_indep_pct": -0.608361511809093,
       "rev2_zay_Im_SE_VP_pct": 0.25703051838480756,
       "rev2_indep_minus_tabI_pct_pts": -0.8653920301939007,
-      "rev2_screening_Z_minus_1_WKB_pct": 4.8770608480175115
+      "rev2_screening_Z_minus_1_WKB_pct": -1.53521917510413,
+      "rev2_screening_singular_only_pct": 4.8770608480175115
     }
   ],
   "delta_E_rad_Zcr_est": -0.001965446176242067,
