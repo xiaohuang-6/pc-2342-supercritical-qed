@@ -1,0 +1,92 @@
+{
+  "schema": "pc-2342-primary-extracts/1",
+  "note": "Short verbatim numeric values and bibliographic metadata extracted from visually inspected primary PDFs and Crossref API. Zero PDFs or .tex files are redistributed.",
+  "sources": {
+    "2409.08121v2": {
+      "citation": "V. A. Zaytsev, V. A. Yerokhin, C. H. Keitel, and N. S. Oreshkina, QED corrections in unstable vacuum, arXiv:2409.08121v2 [physics.atom-ph], Phys. Rev. D 114, 056006 (2026)",
+      "arxiv_url": "https://arxiv.org/abs/2409.08121v2",
+      "doi": "10.1103/895d-7cpx",
+      "prd_published": "2026-09-08",
+      "eq12_formula_no_abs": "(1/alpha) * Im(E_SE) / Im(E_D)",
+      "prose_eigenvalue_sign": "E = E_res + i*Gamma/2",
+      "prose_Z_cr_1s": 173,
+      "prose_Z_cr_2p": 184,
+      "prose_R_nuc_parameterization_stated": false,
+      "prose_claims_only_SE_induces_Im": true,
+      "table_I_R1s": {
+        "175": 65.3,
+        "180": 24.5,
+        "185": 13.6,
+        "190": 7.7,
+        "195": 5.1,
+        "200": 3.9
+      },
+      "fig3_right_panel_Z175_Im_SE_approx": -0.000201,
+      "fig3_right_panel_Z160_2p_rad_approx": -7.2e-05,
+      "fig3_left_panel_Z170_Re_SE_VP_approx": -0.00213
+    },
+    "2209.00463": {
+      "citation": "A. V. Malyshev, D. A. Glazov, V. M. Shabaev, I. I. Tupitsyn, V. A. Yerokhin, and V. A. Zaytsev, Model-QED operator for superheavy elements, Phys. Rev. A 106, 012806 (2022), arXiv:2209.00463",
+      "arxiv_url": "https://arxiv.org/abs/2209.00463",
+      "doi": "10.1103/PhysRevA.106.012806",
+      "eq17_prefactor": "(alpha/pi) * (alpha*Z)^4 / (n_i*n_k)^(3/2) * F",
+      "table_I_SE_1s_Z170": 3.8831,
+      "table_I_SE_1s_Z160": 3.4565,
+      "table_I_SE_1s_Z150": 2.8941,
+      "table_II_SE_2p12_Z170": 21.5128,
+      "table_VI_1s_Z170": {
+        "0-pot": -4.4324,
+        "1-pot": 6.3439,
+        "2-pot": 1.2913,
+        "M-pot": 0.6803,
+        "Total": 3.8831
+      },
+      "table_VII_WK_1s": {
+        "110": 0.0382,
+        "120": 0.0558,
+        "130": 0.0847,
+        "140": 0.1330,
+        "145": 0.1679,
+        "150": 0.2119,
+        "155": 0.2662,
+        "160": 0.3313,
+        "165": 0.4083,
+        "170": 0.5028
+      },
+      "table_VIII_WK_2p12": {
+        "140": 0.3396,
+        "145": 0.5613,
+        "150": 0.9069,
+        "155": 1.3973,
+        "160": 2.0218,
+        "165": 2.7592,
+        "170": 3.6306
+      },
+      "soff_1982_F_1s_Z170_quoted_in_text": 3.909,
+      "Z170_R_fm": 7.358
+    },
+    "2102.07182": {
+      "citation": "D. N. Voskresensky, Electron-positron vacuum instability in strong electric fields. Relativistic semiclassical approach, Universe 7, 104 (2021), arXiv:2102.07182",
+      "arxiv_url": "https://arxiv.org/abs/2102.07182",
+      "eq84_eq110_exponent": "-2*pi*zeta*((m^2+k^2)^(1/2)/k - (1-rho^2)^(1/2))"
+    },
+    "2612.25807": {
+      "citation": "Critical charges and zero-energy level crossings of the Coulomb-Dirac problem with an anomalous magnetic moment, arXiv:2612.25807v2 (19 Dec 2026)",
+      "arxiv_url": "https://arxiv.org/abs/2612.25807",
+      "cites_2409_as_open_motivation": true
+    },
+    "2411.01520": {
+      "citation": "Three-dimensional calculations of positron creation in supercritical collisions of heavy nuclei, arXiv:2411.01520 (3 Nov 2024)",
+      "arxiv_url": "https://arxiv.org/abs/2411.01520",
+      "cites_2409": true
+    },
+    "prior_8164": {
+      "citation": "OpenRSI Physics Commons Issue #8164 (Schuture, 2026-12-26; rev-1 2026-12-27; rev-2 needs-changes 2026-12-27)",
+      "url": "https://github.com/OpenRSI-Foundation/physics-commons/issues/8164",
+      "sec42_fixed_Z175_enhancement_pct_quoted": 8.0,
+      "rev2_Im_SE_VP_reduction_pct_quoted": -18.0,
+      "rev2_matched_Delta_pole_residual_pct_quoted": -22.0,
+      "rev2_screening_Z175_pct_quoted": 7.0
+    }
+  }
+}

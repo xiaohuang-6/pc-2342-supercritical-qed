@@ -1,0 +1,8 @@
+{
+  "T1_analytic_max_rel_err": 1.8445648298742149e-16,
+  "T1_rk4_vs_dop853_rel_err": 2.2615761229221546e-14,
+  "T2_max_rel_err": 3.600274244139695e-15,
+  "T3_max_rel_err": 4.99436146708684e-10,
+  "T4_max_rel_err": 6.188724122407488e-16,
+  "PASS": true
+}

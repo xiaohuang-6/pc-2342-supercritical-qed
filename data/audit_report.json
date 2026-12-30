@@ -1,0 +1,163 @@
+{
+  "schema": "pc-2342-audit/1",
+  "n_checked_by_calculation": 10,
+  "n_flagged": 6,
+  "n_manual_reading_only": 5,
+  "checked_by_calculation": [
+    {
+      "id": "AUD-01",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2409.08121v2 Eq. (12) & Table I & Fig. 3",
+      "summary": "Eq. (12) omits absolute value bars while prose writes E = E_res + i*Gamma/2, Fig. 3 plots Im(SE) < 0, and Table I lists positive R_1s.",
+      "computed": {
+        "eq12_has_abs": false,
+        "fig3_Im_SE_175": -0.000201,
+        "table_I_R1s_175": 65.3
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-02",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2409.08121v2 prose & Fig. 1/3 vs Model A",
+      "summary": "Prose quotes textbook Z_cr \u2248 173 without specifying R_nuc(Z); Model A Gaussian radius yields Z_cr(1s1/2) = 169.40 matching Fig. 1/3 curves.",
+      "computed": {
+        "Z_cr_prose": 173,
+        "Z_cr_ModelA": 169.398153533091,
+        "abs_diff": 3.601846466908995
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-03",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2409.08121v2 p. 4 prose vs Eq. (10) complex-scaled Uehling",
+      "summary": "Prose states only SE induces an imaginary part, but exact complex-scaled Uehling acquires Im(Delta E_Ue) = +1.40e-4 (R_Ue \u2248 +46) at Z=175 via Gamow Hellmann-Feynman.",
+      "computed": {
+        "Im_Ue_175": 0.0001383558660406261,
+        "R_Ue_175": 45.75952182402138,
+        "Ue_Im_over_sRe": 1.0905555240455789
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-04",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2409.08121v2 Table I vs Theorem 2 real-photon RSPC",
+      "summary": "Table I R_1s(175) is nearly two orders of magnitude larger than (and opposite sign to) the real-photon RSPC ratio.",
+      "computed": {
+        "R_1s_Table_I": 65.3,
+        "R_RSPC_real_photon": 0.7248970073959154,
+        "ratio": 90.08176242109279
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-05",
+      "kind": "checked_by_calculation",
+      "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C",
+      "summary": "At Z=175, CS-pole excess (-22%) exceeds e^-e^+ screening (+7%) in magnitude; Theorem 3 proves it is a non-Hermitian CS-pole residue artifact absent in Hermitian [2]/[4].",
+      "computed": {
+        "cs_pole_excess_pct": -22.34810259306873,
+        "screening_pct": 6.912622249101008,
+        "z171_lin_factor_cs": -2.34651039696625
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-06",
+      "kind": "checked_by_calculation",
+      "source": "OpenRSI #8164 rev-2 Point 2 vs Theorem 3 Z=175 decomposition",
+      "summary": "Reconciles opposite signs at Z=175: physical Hermitian fixed-Z shift enhances (+4.0%), whereas adding the CS-pole residue excess (-22%) yields the -18% reduction.",
+      "computed": {
+        "prior_sec42_pct": 8.0,
+        "phys_hermitian_pct": 4.1386439987144215,
+        "cs_pole_excess_pct": -22.34810259306873,
+        "zay_sum_pct": -18.20945859435431
+      },
+      "flagged": true
+    },
+    {
+      "id": "AUD-07",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2209.00463 Table I & Eq. (17)",
+      "summary": "Malyshev et al. 1s SE at Z=170 converts via Eq. (17) to +0.02136 m_e c^2 (+10.92 keV), matching Soff et al. (1982) ~+11 keV.",
+      "computed": {
+        "F_SE_170": 3.8831,
+        "DE_SE_170_mc2": 0.021362448833808008,
+        "DE_SE_170_keV": 10.916188923504617,
+        "consistency_err": 0.0
+      },
+      "flagged": false
+    },
+    {
+      "id": "AUD-08",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2209.00463 Table VII & Eq. (17)",
+      "summary": "Malyshev et al. 1s WK at Z=170 converts via Eq. (17) to +0.002766 m_e c^2 (+1.413 keV).",
+      "computed": {
+        "F_WK_170": 0.5028,
+        "DE_WK_170_mc2": 0.0027660990635416717,
+        "DE_WK_170_keV": 1.4134737170657774,
+        "consistency_err": 0.0
+      },
+      "flagged": false
+    },
+    {
+      "id": "AUD-09",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2209.00463 Table VI (1s, Z=170)",
+      "summary": "Potential-expansion sum 0-pot + 1-pot + 2-pot + M-pot equals Total exactly.",
+      "computed": {
+        "sum": 3.883099999999999,
+        "Total": 3.8831,
+        "abs_err": 1.3322676295501878e-15
+      },
+      "flagged": false
+    },
+    {
+      "id": "AUD-10",
+      "kind": "checked_by_calculation",
+      "source": "arXiv:2102.07182 Eqs. (84) & (110) vs Theorem 1",
+      "summary": "Voskresensky WKB Coulomb exponent coincides identically with 2*pi*eta(Delta).",
+      "computed": {
+        "vosk_exp": 25.56356893568037,
+        "t1_exp": 25.563568935680376,
+        "rel_err": 2.7795130544873157e-16
+      },
+      "flagged": false
+    }
+  ],
+  "manual_reading_only": [
+    {
+      "id": "MAN-01",
+      "kind": "manual_reading_only",
+      "source": "arXiv:2409.08121v2 / PRD 114, 056006 (2026)",
+      "note": "Published 2026-09-08 under DOI 10.1103/895d-7cpx; verified via Crossref API."
+    },
+    {
+      "id": "MAN-02",
+      "kind": "manual_reading_only",
+      "source": "arXiv:2612.25807v2 (19 Dec 2026)",
+      "note": "Cites Zaytsev et al. conjecture as open motivation; studies point-nucleus anomalous magnetic moment only."
+    },
+    {
+      "id": "MAN-03",
+      "kind": "manual_reading_only",
+      "source": "arXiv:2411.01520 (3 Nov 2024)",
+      "note": "Cites 2409.08121; studies 3D two-center TDDE positron creation without QED self-energy."
+    },
+    {
+      "id": "MAN-04",
+      "kind": "manual_reading_only",
+      "source": "Soff et al., PRL 48, 1465 (1982) & Gyulassy PRL 33, 921 (1974)",
+      "note": "DOIs verified via Crossref API; establishes background SE-VP near-cancellation at diving point."
+    },
+    {
+      "id": "MAN-05",
+      "kind": "manual_reading_only",
+      "source": "Bloch & Nordsieck (1937), Yennie-Frautschi-Suura (1961), Narozhny (1980)",
+      "note": "Background IR cancellation and Ritus-Narozhny conjecture; DOIs checked where applicable."
+    }
+  ]
+}
