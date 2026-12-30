@@ -1,4 +1,4 @@
-"""Adversarial tamper test suite (34 tests) for PC-2342."""
+"""Adversarial tamper test suite (37 tests) for PC-2342."""
 import copy
 import json
 import math
@@ -90,8 +90,13 @@ def main():
             raise ValueError("Cauchy rectangle mismatch")
         if d3["uehling_kernel_check"]["max_rel_err_vs_quad"] > 1e-11:
             raise ValueError("Uehling kernel mismatch")
-        if d3["part_3b_models"]["lang_firsov_benchmark"]["anomalous_1_over_Delta_32_term"] != 0.0:
-            raise ValueError("Lang-Firsov anomalous term non-zero")
+        if abs(d3["part_3b_models"]["lang_firsov_benchmark"]["computed_residual_vs_fc"]) > 1e-3:
+            raise ValueError("Lang-Firsov matched residual too large")
+        if abs(d3["part_3b_models"]["analytic_resolvent"]["real_axis_fwhm_Im_over_sRe"] - 1.0) > 0.15:
+            raise ValueError("Real-axis FWHM Im/(s*Re) != 1")
+        r175_t3 = next(x for x in d3["z_table_1s"] if abs(x["Z"] - 175.0) < 0.01)
+        if abs(r175_t3["R_1s_indep_rel_diff_pct"]) > 5.0:
+            raise ValueError("Non-tautological Fig. 3 R_1s(175) prediction mismatch")
         th_re = [r["Re_Ue"] for r in d3["theta_invariance_Z175"]]
         if max(th_re) - min(th_re) > 1e-4:
             raise ValueError("theta invariance violated for Re_Ue")
@@ -103,6 +108,8 @@ def main():
             raise ValueError("WKB convergence criterion tampered")
         if not (0.53 < sc["Delta_scr_star_keV"] < 0.545):
             raise ValueError("Delta_scr* out of bounds")
+        if not sc.get("screening_wkb_derivation_verified", False):
+            raise ValueError("Screening WKB derivation flag tampered")
         if not (sc["Delta_res_star_eV"] < 10.0):
             raise ValueError("Delta_res* out of bounds")
         # Audit & C++ invariants
@@ -148,7 +155,7 @@ def main():
     mut("23_CS_pole_not_3", "t3", lambda d: d["t3"]["part_3b_models"]["analytic_resolvent"]["cases"]["zaytsev_CS_pole_3"].__setitem__("Im_over_sRe", 1.0))
     mut("24_Cauchy_err_bad", "t3", lambda d: d["t3"]["part_3b_models"]["cauchy_rectangle"].__setitem__("abs_err", 0.05))
     mut("25_Uehling_quad_bad", "t3", lambda d: d["t3"]["uehling_kernel_check"].__setitem__("max_rel_err_vs_quad", 1e-4))
-    mut("26_LF_anomalous", "t3", lambda d: d["t3"]["part_3b_models"]["lang_firsov_benchmark"].__setitem__("anomalous_1_over_Delta_32_term", 0.22))
+    mut("26_LF_anomalous", "t3", lambda d: d["t3"]["part_3b_models"]["lang_firsov_benchmark"].__setitem__("computed_residual_vs_fc", 0.22))
     mut("27_theta_invar_bad", "t3", lambda d: d["t3"]["theta_invariance_Z175"][0].__setitem__("Re_Ue", -0.05))
     mut("28_Z171_sign_missed", "t3", lambda d: d["t3"]["Z171_cs_pole_linearized_sign_check"].__setitem__("linear_factor_1_plus_Im_tot_over_Im_ED", 0.5))
     mut("29_WKB_crit_wrong", "t4", lambda d: d["t4"]["scales_and_wkb"]["wkb_integrals"].__setitem__("convergence_condition", "p > 1/2"))
@@ -190,7 +197,10 @@ def main():
         raise RuntimeError("refused PYTHONOPTIMIZE=1 with exit 2")
     tests.append(must_fail("35_PYTHONOPTIMIZE_1_exit_2", tamper_pyopt_env))
 
-    assert len(tests) == 35 and all(t["rejected"] for t in tests)
+    mut("36_Fig3_indep_pred_bad", "t3", lambda d: next(x for x in d["t3"]["z_table_1s"] if abs(x["Z"] - 175.0) < 0.01).__setitem__("R_1s_indep_rel_diff_pct", 25.0))
+    mut("37_Scr_WKB_deriv_false", "t4", lambda d: d["t4"]["scales_and_wkb"].__setitem__("screening_wkb_derivation_verified", False))
+
+    assert len(tests) == 37 and all(t["rejected"] for t in tests)
     print(f"Tamper suite PASS: {len(tests)}/{len(tests)} adversarial checks rejected")
 
 

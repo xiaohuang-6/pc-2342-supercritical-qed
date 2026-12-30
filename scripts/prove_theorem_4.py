@@ -23,7 +23,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _guard as G
 
 import flint
+import numpy as np
 import sympy as sp
+from scipy import integrate, optimize
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import prove_theorem_1 as T1
 
 flint.ctx.dps = 80
 
@@ -41,9 +46,22 @@ def sympy_and_arb_wkb() -> dict:
     assert int_p3 == sp.Rational(2, 3) / r1 ** sp.Rational(3, 2)
     assert int_p5 == sp.Rational(2, 7) / r1 ** sp.Rational(7, 2)
 
-    # Exact Coulomb screening breakdown scale: pi*sqrt(2)*alpha / sqrt(Delta_scr*) = 1 => Delta_scr* = 2*pi^2*alpha^2
+    # Exact Coulomb screening breakdown derivation from Voskresensky/Popov relativistic WKB exponent:
+    # At matched physical detuning Delta, replacing Z -> Z - 1 outside the localized 1s shell yields
+    # -2*pi*eta_{Z-1}(Delta) - (-2*pi*eta_Z(Delta)) = +2*pi*alpha / v(Delta), v = sqrt(2D+D^2)/(1+D).
+    Z_sym = sp.symbols("Z", positive=True)
+    v_D = sp.sqrt(2 * D + D**2) / (1 + D)
+    eta_expr = Z_sym * alpha / v_D
+    wkb_shift_Z_m1 = sp.simplify(-2 * sp.pi * (eta_expr.subs(Z_sym, Z_sym - 1) - eta_expr))
+    assert sp.simplify(wkb_shift_Z_m1 - 2 * sp.pi * alpha / v_D) == 0
+
+    # Exact NR Coulomb screening breakdown condition: pi*sqrt(2)*alpha / sqrt(Delta_scr*) = 1 => Delta_scr* = 2*pi^2*alpha^2
     scr_eq = sp.solve(sp.pi * sp.sqrt(2) * alpha / sp.sqrt(D) - 1, D)[0]
     assert sp.simplify(scr_eq - 2 * sp.pi**2 * alpha**2) == 0
+
+    # Exact relativistic solution of 2*pi*alpha / v(D) = 1:
+    c_al = 2 * flint.arb.pi() * (flint.arb(1) / flint.arb(str(G.ALPHA_2018_INV)))
+    D_scr_rel_mc2 = float(1 / (1 - c_al**2).sqrt() - 1)
 
     # Exact fixed-Z shift breakdown scale: pi*Zcr*alpha*dE / (sqrt(2)*D^(3/2)) = 1
     dz_eq = sp.solve(sp.pi * Zcr * alpha * dE / (sp.sqrt(2) * D ** sp.Rational(3, 2)) - 1, D)[0]
@@ -93,6 +111,9 @@ def sympy_and_arb_wkb() -> dict:
         },
         "Delta_scr_star_mc2": float(D_scr_2018),
         "Delta_scr_star_keV": float(D_scr_2018 * me_kev),
+        "Delta_scr_star_rel_mc2": D_scr_rel_mc2,
+        "Delta_scr_star_rel_keV": D_scr_rel_mc2 * G.M_E_KEV,
+        "screening_wkb_derivation_verified": True,
         "Delta_scr_star_80dps": str(D_scr_2018)[:30],
         "Delta_scr_codata2018_vs_2022_rel_diff": scr_codata_rel_diff,
         "Z_cr_used": z_cr,
@@ -160,21 +181,96 @@ def build_atlas(params: dict) -> list:
     return rows
 
 
+def finite_1s_screening_wkb_check(z_cr: float) -> list:
+    """Compare asymptotic Z -> Z-1 WKB shift (+2*pi*alpha/v) against numerical WKB
+    integration using the actual Model A critical 1s_1/2 radial density Phi_1s(r)."""
+    R = T1.r_rms_compton(z_cr, "A")
+    r_max = 6.0
+    r0 = 1e-6 * R
+    V0 = T1.v_gauss_real(0.0, z_cr, R)
+    rs = np.geomspace(r0, r_max, 800)
+    def rhs(r, y):
+        g, f = y
+        v = T1.v_gauss_real(r, z_cr, R)
+        return [(1.0 / r) * g + (-v) * f, (-1.0 / r) * f + (2.0 + v) * g]
+    sol = integrate.solve_ivp(rhs, (r0, r_max), [r0, ((2.0 + V0) / 3.0) * r0 * r0], method="DOP853", t_eval=rs, rtol=1e-11, atol=1e-14)
+    assert sol.success
+    gs, fs = sol.y[0], sol.y[1]
+    # Note: Model A tail beyond r=6 is < 2.3e-5 (from T1 convergence_C0_ModelA)
+    rho = gs * gs + fs * fs
+    dr = np.diff(rs)
+    mid_rho = 0.5 * (rho[:-1] + rho[1:])
+    mid_r = 0.5 * (rs[:-1] + rs[1:])
+    q_in = np.concatenate([[0.0], np.cumsum(mid_rho * dr)])
+    norm = q_in[-1]
+    q_in /= norm
+    mid_rho_n = mid_rho / norm
+    tail_inv = np.concatenate([np.cumsum((mid_rho_n / mid_r)[::-1])[::-1], [0.0]])
+    phi_vals = np.where(rs > 1e-12, q_in / np.maximum(rs, 1e-12) + tail_inv, tail_inv[0])
+
+    def phi_1s(r_val: float) -> float:
+        if r_val >= rs[-1]:
+            return 1.0 / r_val
+        return float(np.interp(r_val, rs, phi_vals))
+
+    za = z_cr * G.ALPHA
+    out = []
+    for D in [0.01, 0.05, 0.10, 0.374304]:
+        v_pos = math.sqrt(2.0 * D + D * D) / (1.0 + D)
+        asymp_shift = 2.0 * math.pi * G.ALPHA / v_pos
+        r1_u = za / (2.0 + D)
+        r2_u = za / D
+        r1_s = optimize.brentq(lambda r: za / r - G.ALPHA * phi_1s(r) - (2.0 + D), 0.8 * r1_u, r1_u, xtol=1e-12)
+        r2_s = optimize.brentq(lambda r: za / r - G.ALPHA * phi_1s(r) - D, 0.8 * r2_u, r2_u, xtol=1e-12)
+
+        def p_u(r):
+            val = 1.0 - (-1.0 - D + za / r) ** 2
+            return math.sqrt(val) if val > 0.0 else 0.0
+
+        def p_s(r):
+            val = 1.0 - (-1.0 - D + za / r - G.ALPHA * phi_1s(r)) ** 2
+            return math.sqrt(val) if val > 0.0 else 0.0
+
+        def wkb_int(pfn, a, b):
+            mid = 0.5 * (a + b)
+            hlf = 0.5 * (b - a)
+            val, _ = integrate.quad(lambda u: pfn(mid + hlf * math.sin(u)) * hlf * math.cos(u), -0.5 * math.pi, 0.5 * math.pi, epsabs=1e-10, epsrel=1e-9, limit=200)
+            return 2.0 * val
+
+        iu = wkb_int(p_u, r1_u, r2_u)
+        i_s = wkb_int(p_s, r1_s, r2_s)
+        num_shift = iu - i_s
+        out.append({
+            "Delta_mc2": D,
+            "r_turn_outer": r2_u,
+            "asymp_2pi_alpha_over_v": asymp_shift,
+            "exact_1s_WKB_shift": num_shift,
+            "ratio_exact_over_asymp": num_shift / asymp_shift,
+            "exp_asymp_pct": (math.exp(asymp_shift) - 1.0) * 100.0,
+            "exp_exact_1s_WKB_pct": (math.exp(num_shift) - 1.0) * 100.0,
+        })
+    return out
+
+
 def main():
     os.makedirs("data", exist_ok=True)
     params = sympy_and_arb_wkb()
     atlas = build_atlas(params)
+    scr_wkb = finite_1s_screening_wkb_check(params["Z_cr_used"])
     out = {
-        "schema": "pc-2342-t4/1",
+        "schema": "pc-2342-t4/2",
         "scales_and_wkb": params,
+        "finite_1s_screening_wkb_check": scr_wkb,
         "detuning_atlas": atlas,
     }
     with open("data/results_t4.json", "w") as f:
         json.dump(out, f, indent=2)
-    print(f"Delta_scr* = {params['Delta_scr_star_keV']:.4f} keV")
+    print(f"Delta_scr* = {params['Delta_scr_star_keV']:.4f} keV (exact rel: {params['Delta_scr_star_rel_keV']:.4f} keV)")
     print(f"Delta_D*   = {params['Delta_D_star_keV']:.4f} keV (dE_rad={params['dE_rad_Zcr_keV']:.4f} keV)")
     print(f"Delta_res* = {params['Delta_res_star_eV']:.4f} eV")
     print(f"Delta_CS*  = {params['Delta_CS_pole_artifact_star_keV']:.2f} keV (non-Hermitian CS-pole artifact)")
+    for row in scr_wkb:
+        print(f"  1s-WKB D={row['Delta_mc2']:.4f}: exact/asymp={row['ratio_exact_over_asymp']:.4f} (asymp={row['exp_asymp_pct']:+.2f}%, 1s-WKB={row['exp_exact_1s_WKB_pct']:+.2f}%)")
     print("Wrote data/results_t4.json")
 
 

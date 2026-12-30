@@ -93,30 +93,42 @@ def main():
         "flagged": bool(f04),
     })
 
-    # AUD-05: Prior #8164 revision-2 Point 1 (matched-Delta CS-pole residual)
+    # AUD-05: Prior #8164 revision-2 Point 1 (matched-Delta CS-pole residual; conditional model scope)
     cs_excess_175 = r175["rev2_cs_pole_excess_pct"]
-    scr_175 = r175["rev2_screening_pct"]
+    scr_175 = r175["rev2_screening_Z_minus_1_WKB_pct"]
     f05 = abs(cs_excess_175) > abs(scr_175)
     checks.append({
         "id": "AUD-05",
         "kind": "checked_by_calculation",
-        "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C",
-        "summary": "At Z=175, CS-pole excess (-22%) exceeds e^-e^+ screening (+7%) in magnitude; Theorem 3 proves it is a non-Hermitian CS-pole residue artifact absent in Hermitian [2]/[4].",
-        "computed": {"cs_pole_excess_pct": cs_excess_175, "screening_pct": scr_175, "z171_lin_factor_cs": t3["Z171_cs_pole_linearized_sign_check"]["linear_factor_1_plus_Im_tot_over_Im_ED"]},
+        "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C (model scope)",
+        "summary": "At Z=175, CS-pole excess (-22.35%) exceeds static Z->Z-1 WKB screening (+6.91%) in magnitude; absent in fixed real-axis bare-vacuum packet [4] and unitary Lang-Firsov model (full in-in QED remains open).",
+        "computed": {"cs_pole_excess_pct": cs_excess_175, "screening_Z_minus_1_WKB_pct": scr_175, "z171_lin_factor_cs": t3["Z171_cs_pole_linearized_sign_check"]["linear_factor_1_plus_Im_tot_over_Im_ED"]},
         "flagged": bool(f05),
     })
 
-    # AUD-06: Prior #8164 revision-2 Point 2 (fixed-Z sign conflict at Z=175)
+    # AUD-06: Prior #8164 revision-2 Point 2 (NON-TAUTOLOGICAL fixed-Z sign check at Z=175 using 600-dpi Fig. 3!)
     sec42_pct = p81["sec42_fixed_Z175_enhancement_pct_quoted"]
     zay_sum_pct = r175["rev2_zay_Im_SE_VP_pct"]
     phys_pct = r175["rev2_phys_hermitian_fixedZ_pct"]
+    indep_sum_pct = r175["rev2_sum_indep_pct"]
     f06 = (sec42_pct * zay_sum_pct < 0)
     checks.append({
         "id": "AUD-06",
         "kind": "checked_by_calculation",
-        "source": "OpenRSI #8164 rev-2 Point 2 vs Theorem 3 Z=175 decomposition",
-        "summary": "Reconciles opposite signs at Z=175: physical Hermitian fixed-Z shift enhances (+4.0%), whereas adding the CS-pole residue excess (-22%) yields the -18% reduction.",
-        "computed": {"prior_sec42_pct": sec42_pct, "phys_hermitian_pct": phys_pct, "cs_pole_excess_pct": cs_excess_175, "zay_sum_pct": zay_sum_pct},
+        "source": "OpenRSI #8164 rev-2 Point 2 vs Fig. 3 600-dpi Re(SE+VP) (non-tautological)",
+        "summary": "Reconciles opposite signs at Z=175 independently of Table I: Fig. 3 Re(SE+VP) gives Hermitian fixed-Z shift +4.05% (+/-0.10%), plus CS-pole excess -22.35% = -18.29% vs Table-I-based -18.21%.",
+        "computed": {
+            "prior_sec42_pct": sec42_pct,
+            "Re_SE_VP_Fig3_600dpi": r175["Re_SE_plus_VP_Fig3_600dpi"],
+            "R_1s_pred_from_Fig3": r175["R_1s_pred_from_Fig3"],
+            "R_1s_Table_I": r175["R_1s_Table_I"],
+            "R_1s_indep_rel_diff_pct": r175["R_1s_indep_rel_diff_pct"],
+            "phys_hermitian_pct": phys_pct,
+            "cs_pole_excess_pct": cs_excess_175,
+            "sum_indep_pct": indep_sum_pct,
+            "zay_sum_pct": zay_sum_pct,
+            "indep_minus_tabI_pct_pts": r175["rev2_indep_minus_tabI_pct_pts"],
+        },
         "flagged": bool(f06),
     })
 

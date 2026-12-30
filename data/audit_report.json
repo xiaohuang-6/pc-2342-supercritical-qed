@@ -55,11 +55,11 @@
     {
       "id": "AUD-05",
       "kind": "checked_by_calculation",
-      "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C",
-      "summary": "At Z=175, CS-pole excess (-22%) exceeds e^-e^+ screening (+7%) in magnitude; Theorem 3 proves it is a non-Hermitian CS-pole residue artifact absent in Hermitian [2]/[4].",
+      "source": "OpenRSI #8164 rev-2 Point 1 vs Theorem 3 Part 3B/3C (model scope)",
+      "summary": "At Z=175, CS-pole excess (-22.35%) exceeds static Z->Z-1 WKB screening (+6.91%) in magnitude; absent in fixed real-axis bare-vacuum packet [4] and unitary Lang-Firsov model (full in-in QED remains open).",
       "computed": {
         "cs_pole_excess_pct": -22.34810259306873,
-        "screening_pct": 6.912622249101008,
+        "screening_Z_minus_1_WKB_pct": 6.912622249101008,
         "z171_lin_factor_cs": -2.34651039696625
       },
       "flagged": true
@@ -67,13 +67,19 @@
     {
       "id": "AUD-06",
       "kind": "checked_by_calculation",
-      "source": "OpenRSI #8164 rev-2 Point 2 vs Theorem 3 Z=175 decomposition",
-      "summary": "Reconciles opposite signs at Z=175: physical Hermitian fixed-Z shift enhances (+4.0%), whereas adding the CS-pole residue excess (-22%) yields the -18% reduction.",
+      "source": "OpenRSI #8164 rev-2 Point 2 vs Fig. 3 600-dpi Re(SE+VP) (non-tautological)",
+      "summary": "Reconciles opposite signs at Z=175 independently of Table I: Fig. 3 Re(SE+VP) gives Hermitian fixed-Z shift +4.05% (+/-0.10%), plus CS-pole excess -22.35% = -18.29% vs Table-I-based -18.21%.",
       "computed": {
         "prior_sec42_pct": 8.0,
-        "phys_hermitian_pct": 4.1386439987144215,
+        "Re_SE_VP_Fig3_600dpi": -0.003882,
+        "R_1s_pred_from_Fig3": 65.41521328921628,
+        "R_1s_Table_I": 65.3,
+        "R_1s_indep_rel_diff_pct": 0.17643689007088112,
+        "phys_hermitian_pct": 4.054568799506607,
         "cs_pole_excess_pct": -22.34810259306873,
-        "zay_sum_pct": -18.20945859435431
+        "sum_indep_pct": -18.293533793562123,
+        "zay_sum_pct": -18.20945859435431,
+        "indep_minus_tabI_pct_pts": -0.08407519920781326
       },
       "flagged": true
     },

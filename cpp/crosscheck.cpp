@@ -90,6 +90,8 @@ struct ResolventOut {
     double zay_ratio;
     double real_ratio;
     double za_ratio;
+    double lf_matched_ratio;
+    double lf_residual;
 };
 
 ResolventOut check_resolvent(const GLRule& gl) {
@@ -168,26 +170,73 @@ ResolventOut check_resolvent(const GLRule& gl) {
         std::complex<double> hyb(pv, -kPi * r0);
         return -(1.0 / kPi) * (1.0 / (E - E0 - hyb)).imag();
     };
-    double w_real = 0.0;
-    // Fine panels centered on ER (width ~ 3e-4 inside W = 0.01)
+    // Real-axis bare-vacuum window propagator-difference integral Delta Sigma_2^win(z)
+    // (derived from G_F^bare - G_F^ch on [ER-W, ER+W], NO replacement of Z_a by w_real!)
+    std::vector<double> win_E, win_w, win_rho;
     std::vector<double> edges = {Ea.real() - W, Ea.real() - 0.002, Ea.real() - 0.0005, Ea.real(), Ea.real() + 0.0005, Ea.real() + 0.002, Ea.real() + W};
     for (size_t k = 0; k + 1 < edges.size(); ++k) {
         double mid = 0.5 * (edges[k] + edges[k + 1]);
         double hlf = 0.5 * (edges[k + 1] - edges[k]);
         for (size_t i = 0; i < gl.x.size(); ++i) {
-            w_real += hlf * gl.w[i] * spec(mid + hlf * gl.x[i]);
+            double ek = mid + hlf * gl.x[i];
+            win_E.push_back(ek);
+            win_w.push_back(hlf * gl.w[i]);
+            win_rho.push_back(spec(ek));
         }
     }
+    auto dsig_win = [&](std::complex<double> z) {
+        std::complex<double> tot(0.0, 0.0);
+        for (size_t i = 0; i < win_E.size(); ++i) {
+            std::complex<double> en(win_E[i], 0.0);
+            tot += win_w[i] * win_rho[i] * (1.0 / (mu + en - z) + 1.0 / (mu + z - en));
+        }
+        return tot;
+    };
 
     const double g2 = 1e-6;
     auto z2 = find_pole([&](std::complex<double> z) { return g2 * (-1.0 / (z + mu - E0 - hyb_1st(z + mu))); });
     auto z3 = find_pole([&](std::complex<double> z) { return g2 * (-1.0 / (z + mu - E0 - hyb_1st(z + mu)) + (2.0 / mu) * Za); });
-    auto z4 = find_pole([&](std::complex<double> z) { return g2 * (-1.0 / (z + mu - E0 - hyb_1st(z + mu)) + (2.0 / mu) * w_real); });
+    auto z4 = find_pole([&](std::complex<double> z) { return g2 * (-1.0 / (z + mu - E0 - hyb_1st(z + mu)) + dsig_win(z)); });
     auto rat = [&](std::complex<double> zk) {
         auto d = (zk - Ea) / g2;
         return d.imag() / (s_lhp * d.real());
     };
-    return {s_lhp, rat(z2), rat(z3), rat(z4), Za.imag() / (s_lhp * Za.real())};
+
+    // Numerical Lang-Firsov dressed 0-boson pole G_{a0,a0}^{-1}(z) = 0 at g=0.1, mu=2.0
+    const double g_lf = 0.1, mu_lf = 2.0;
+    const double lam = (g_lf / mu_lf) * (g_lf / mu_lf);
+    auto hyb_lf = [&](std::complex<double> z) {
+        double term = std::exp(-lam);
+        std::complex<double> tot = term * hyb_2nd(z);
+        for (int n = 1; n < 10; ++n) {
+            term *= lam / n;
+            tot += term * hyb_1st(z - n * mu_lf);
+        }
+        return tot;
+    };
+    auto find_pole_gen = [&](auto hfn, double e0_v, std::complex<double> z0) {
+        std::complex<double> z = z0;
+        for (int it = 0; it < 40; ++it) {
+            auto f = z - e0_v - hfn(z);
+            auto df = ((z + dz - e0_v - hfn(z + dz)) - f) / dz;
+            auto step = f / df;
+            z -= step;
+            if (std::abs(step) < 1e-13) break;
+        }
+        return z;
+    };
+    auto z_lf = find_pole_gen(hyb_lf, E0 - g_lf * g_lf / mu_lf, Ea - g_lf * g_lf / mu_lf);
+    // Bisection for E0_m matching Re(z_bare(E0_m)) == Re(z_lf)
+    double lo = E0 - 0.05, hi = E0 + 0.05;
+    for (int it = 0; it < 80; ++it) {
+        double mid = 0.5 * (lo + hi);
+        double rm = find_pole_gen(hyb_2nd, mid, z_lf).real();
+        if (rm < z_lf.real()) lo = mid; else hi = mid;
+    }
+    auto z_bare_m = find_pole_gen(hyb_2nd, 0.5 * (lo + hi), z_lf);
+    double lf_ratio = z_lf.imag() / z_bare_m.imag();
+    double lf_res = lf_ratio - std::exp(-lam);
+    return {s_lhp, rat(z2), rat(z3), rat(z4), Za.imag() / (s_lhp * Za.real()), lf_ratio, lf_res};
 }
 
 // Independent RK4 radial Dirac check: integrates Model A at Z_cr to r=0.25 and checks
@@ -274,6 +323,8 @@ int main(int argc, char** argv) {
         << "  \"t3_real_Im_over_sRe\": " << res.real_ratio << ",\n"
         << "  \"t3_za_Im_over_sRe\": " << res.za_ratio << ",\n"
         << "  \"t3_lang_firsov_fc\": " << lf_fc << ",\n"
+        << "  \"t3_lf_matched_ratio\": " << res.lf_matched_ratio << ",\n"
+        << "  \"t3_lf_residual\": " << res.lf_residual << ",\n"
         << "  \"t4_Delta_scr_star_mc2\": " << d_scr_mc2 << ",\n"
         << "  \"t4_Delta_scr_star_keV\": " << d_scr_keV << ",\n"
         << "  \"t4_Delta_D_star_keV\": " << d_D_keV << "\n"

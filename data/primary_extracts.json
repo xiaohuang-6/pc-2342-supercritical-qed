@@ -23,7 +23,35 @@
       },
       "fig3_right_panel_Z175_Im_SE_approx": -0.000201,
       "fig3_right_panel_Z160_2p_rad_approx": -7.2e-05,
-      "fig3_left_panel_Z170_Re_SE_VP_approx": -0.00213
+      "fig3_left_panel_Z170_Re_SE_VP_approx": -0.00213,
+      "fig3_digitization_meta": {
+        "method": "Ghostscript 600-dpi ppmraw tick-calibrated blue curve extraction (no PDF/image redistributed)",
+        "left_x_tick_max_res_Z": 0.0143,
+        "left_y_tick_max_res_mc2": 1.1e-05,
+        "left_dRe_per_px_mc2": 5.7e-05,
+        "left_conservative_uncert_mc2": 0.0001,
+        "right_x_tick_max_res_Z": 0.0238,
+        "right_dIm_per_px_mc2": 5.7e-06
+      },
+      "fig3_left_panel_Re_SE_VP_600dpi": {
+        "165": -0.000551,
+        "170": -0.002159,
+        "175": -0.003882,
+        "180": -0.006259,
+        "185": -0.009193,
+        "190": -0.01261,
+        "195": -0.016486,
+        "200": -0.020678
+      },
+      "fig3_right_panel_Im_SE_600dpi": {
+        "170": 5.7e-06,
+        "175": -0.0001988,
+        "180": -0.0006868,
+        "185": -0.0010747,
+        "190": -0.001158,
+        "195": -0.0012356,
+        "200": -0.0013356
+      }
     },
     "2209.00463": {
       "citation": "A. V. Malyshev, D. A. Glazov, V. M. Shabaev, I. I. Tupitsyn, V. A. Yerokhin, and V. A. Zaytsev, Model-QED operator for superheavy elements, Phys. Rev. A 106, 012806 (2022), arXiv:2209.00463",

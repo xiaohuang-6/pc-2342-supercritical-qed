@@ -9,10 +9,12 @@
   "t3_s_lhp": 0.002904534895081949,
   "t3_vac_Im_over_sRe": 1.02559092058338,
   "t3_zay_Im_over_sRe": 2.997499646814712,
-  "t3_real_Im_over_sRe": 0.9733126512015946,
+  "t3_real_Im_over_sRe": 0.9733116828260792,
   "t3_za_Im_over_sRe": 1.000006471865373,
   "t3_lang_firsov_fc": 0.9975031223974601,
+  "t3_lf_matched_ratio": 0.997404621234121,
+  "t3_lf_residual": -9.850116333909309e-05,
   "t4_Delta_scr_star_mc2": 0.001051139605877669,
   "t4_Delta_scr_star_keV": 0.5371312349069024,
-  "t4_Delta_D_star_keV": 15.566592228852
+  "t4_Delta_D_star_keV": 15.72292570358617
 }

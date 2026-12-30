@@ -64,8 +64,9 @@ def main():
     e3_real = rel_err(cpp["t3_real_Im_over_sRe"], ar["cases"]["real_axis_bare_4"]["Im_over_sRe"])
     e3_za = rel_err(cpp["t3_za_Im_over_sRe"], ar["Za_Im_over_sRe"])
     e3_lf = rel_err(cpp["t3_lang_firsov_fc"], t3["part_3b_models"]["lang_firsov_benchmark"]["exact_franck_condon_factor"])
-    max_t3 = max(e3_s, e3_vac, e3_zay, e3_real, e3_za, e3_lf)
-    assert max_t3 < 1e-7, f"T3 mismatch: s={e3_s}, vac={e3_vac}, zay={e3_zay}, real={e3_real}, za={e3_za}, lf={e3_lf}"
+    e3_lfr = rel_err(cpp["t3_lf_matched_ratio"], t3["part_3b_models"]["lang_firsov_benchmark"]["computed_matched_width_ratio"])
+    max_t3 = max(e3_s, e3_vac, e3_zay, e3_real, e3_za, e3_lf, e3_lfr)
+    assert max_t3 < 1e-7, f"T3 mismatch: s={e3_s}, vac={e3_vac}, zay={e3_zay}, real={e3_real}, za={e3_za}, lf={e3_lf}, lfr={e3_lfr}"
 
     # T4 checks
     sc = t4["scales_and_wkb"]

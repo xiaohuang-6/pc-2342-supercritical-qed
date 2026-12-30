@@ -51,7 +51,7 @@ For barrier-exit emission ($u = Z\alpha\omega/(2\Delta)^{3/2}$), decomposing $H_
 
 ---
 
-## Theorem 3 — Fock-Exchange Identity & Resolution of `#8164` `revision-2`
+## Theorem 3 — Fock-Exchange Identity, Conditional Model Proof, and Non-Tautological `Z = 175` Check
 
 ### Part 3A: Exact Angular & Contour Identity (SymPy)
 
@@ -61,42 +61,65 @@ For any $j_a = 1/2$ state ($\kappa = \pm 1$), 4-component spherical-spinor integ
 - By contrast, the **Hartree** direct interaction with $1s^2$ is $+2\alpha I_C$ (zero magnetic term), and the two-electron interaction energy is $E_{1\gamma}(1s^2) = \mathrm{Direct}(+,-) - \mathrm{Exchange}(+,-) = \alpha(I_C + \frac{2}{3} I_M^{\rm norm})$.
 - Scaling algebra: $(1 + is) R_{\rm vac} + (1 + is)^2 R_{\rm pole}$ has imaginary part $s(R_{\rm vac} + R_{\rm pole}) + s R_{\rm pole} = s R_{\rm CS,+} + s R_{\rm pole}$.
 
-### Part 3B: Exact Model Resolution of `#8164` `revision-2` Point 1
+### Part 3B: Conditional Model Analysis of `#8164` `revision-2` Point 1 (Full `in-in` QED Open)
 
-Both a complex-symmetric Gamow-barrier Fano–Anderson matrix model and an exact second-sheet Cauchy-subtracted analytic resolvent (matched to ISO C++17 to `4.99e-10`) establish:
+*Scope revision (honest narrowing):* We **withdraw** the unconditional claim that `#8164` `revision-2` Point 1 is closed in full relativistic QED. What is proved rigorously below is a **model-level result** for (a) a fixed bare-vacuum wave packet in the real-energy Dirac eigenbasis (via the exact second-order propagator difference, without replacing $Z_a$ by a real scalar) and (b) the exact all-orders unitary Lang–Firsov polaron benchmark (solved numerically from $G_{a0,a0}^{-1}(z)=0$). Whether full two-loop `in-in` Keldysh QED for a decaying empty-$1s$ nucleus produces the fixed-packet (`1 s Re`) or complex-scaled single-pole (`3 s Re`) width shift remains strictly **open**.
+
+From the second-order Fock self-energy operator in the real-energy eigenbasis, subtracting the charged vacuum ($n_k = 1$ for $E_k < -1$) from a fixed bare-vacuum wave packet whose empty level has real normalized density $\rho_a(E_n)$ on $[E_R - W, E_R + W]$ yields the propagator difference $G_F^{\rm bare} - G_F^{\rm ch} = -2\pi i\,\delta(\omega - E_n)\mathbf{1}_{E_n\in[E_R-W,E_R+W]}$, hence the explicit integral
+$$\Delta\Sigma_2^{\rm win}(z) = g^2 \int_{E_R - W}^{E_R + W} dE_n\,\rho_a(E_n)\!\left(\frac{1}{\mu + E_n - z} + \frac{1}{\mu + z - E_n}\right),$$
+evaluated directly by composite Gauss–Legendre quadrature (zero replacement of $Z_a$ by `w_real`). On the real axis ($E = E_R$, $\mu > 2W$), $\mathrm{Im}\,\Delta\Sigma_2^{\rm win}(E_R) = 0$ identically (`0.00e+00`).
 
 | Prescription | Physical Meaning | $\mathrm{Im}\,\delta E / (s\,\mathrm{Re}\,\delta E)$ | Anomalous $-\alpha/\Delta^{3/2}$ term? |
 |---|---|---:|---|
-| `[2]` Charged vac ($E_F = -1$, $a$ at $-i0$) | Hole in charged vacuum $|\widetilde{0}\rangle$ | `1.0256` | No |
-| `[4]` Real-axis bare vac (Hermitian BW window $P_{1s}^{\rm (real)}$) | Empty $1s$ resonance in $|0_{\rm in}\rangle$ | `0.9733` | No |
-| `[3]` Complex-scaled single pole (`2409.08121v2` Eq. (4)) | Non-Hermitian $|\psi_a\rangle\langle\psi_a^c|$ kept at $+i0$ | `2.9975` | Yes ($+s\,\mathrm{Re}\,\Delta E_{\rm pole}$) |
+| `[2]` Charged vac ($E_F = -1$, $a$ at $-i0$) | Hole in charged vacuum $\|\widetilde{0}\rangle$ | `1.0256` | No |
+| `[4]` Real-axis bare-vac integral $\Delta\Sigma_2^{\rm win}(z)$ | Fixed real-energy packet in $\|0_{\rm in}\rangle$ | `0.9733` (pole), `0.9741` (real FWHM) | No |
+| `[3]` Complex-scaled single pole (`2409.08121v2` Eq. (4)) | Non-Hermitian $\|\psi_a\rangle\langle\psi_a^c\|$ kept at $+i0$ | `2.9975` | Yes ($+s\,\mathrm{Re}\,\Delta E_{\rm pole}$) |
 
-- **Cauchy rectangle identity:** Integrating $G_{\rm 2nd} - G_{\rm 1st}$ clockwise around $[E_R - W, E_R + W] \times [-H, -10^{-9}]$ (`W = 0.01, H = 0.02`) yields `top` (real Breit–Wigner weight `0.9749548 + 1.8e-10 i`) + `wings` (`0.0092177 + 0.0028586 i`) = `Za` (`0.9841724 + 0.0028586 i`, **`|SUM - Za| = 7.744e-12`**). The missing vertical wing contours cancel $\mathrm{Im}(Z_a) = s\,\mathrm{Re}(Z_a)$ identically on the real axis.
-- **Exact all-orders unitary Lang–Firsov polaron benchmark:** For $H_{\rm int} = g c_0^\dagger c_0 (b + b^\dagger)$ ($\Delta < \mu = 2.0, g = 0.1$), the exact decay width is $e^{-g^2/\mu^2}\Gamma_D(E_R + \delta E_0)$ (`0.9975031`), a purely uniform $1 + O(g^2)$ shift of $\Gamma_0$ with zero $1/\Delta^{3/2}$ residual.
+- **Direct real-axis FWHM check (zero complex scaling):** Peak-tracking and `brentq` half-max root-finding on $\rho_a^{\rm full}(E) = -\frac{1}{\pi}\mathrm{Im}[E - E_0 - \Sigma_0(E+i0^+) - \Sigma_2^{\rm bare}(E+i0^+)]^{-1}$ gives $\delta(\Gamma_{\rm FWHM}/2)/(s_{\rm real}\,\delta E_{\rm peak}) = 0.9741$ (matching the 2nd-sheet pole `0.9733`).
+- **Cauchy rectangle identity:** Integrating $G_{\rm 2nd} - G_{\rm 1st}$ clockwise around $[E_R - W, E_R + W] \times [-H, -10^{-9}]$ (`W = 0.01, H = 0.02`) yields `top` (`0.9749548 + 1.8e-10 i`) + `wings` (`0.0092177 + 0.0028586 i`) = `Za` (`0.9841724 + 0.0028586 i`, **`|SUM - Za| = 7.744e-12`**), isolating the exact contour difference between `[4]` and `[3]`.
+- **Numerical all-orders unitary Lang–Firsov benchmark:** Solving the dressed 0-boson pole $G_{a0,a0}^{-1}(z) = z - (E_0 - g^2/\mu) - \sum_{n=0}^{9} \frac{\lambda^n e^{-\lambda}}{n!}\Sigma_0(z - n\mu) = 0$ ($\lambda = (g/\mu)^2$, $\mu = 2.0$) and matching $\mathrm{Re}\,E_a^{\rm LF} = \mathrm{Re}\,E_a^{(0)}(E_0')$ numerically (cross-checked in ISO C++17 to `< 1e-7`) gives at $g = 0.10$: `matched_ratio = 0.9974046` vs exact Franck–Condon `exp(-lambda) = 0.9975031`, computed residual **`-9.850e-5`** (at $g = 0.05$: **`-2.551e-5`**, exact smooth $O(g^2)$ scaling `3.86x`, vs hypothetical CS-pole excess `+0.0974`, a `989x` separation).
 
-### Part 3C: Complex-Scaled Gaussian Uehling, Pole, and `Z = 175` Reconciliation (`revision-2` Point 2)
+### Part 3C: Complex-Scaled Gaussian Uehling, Pole, and Non-Tautological `Z = 175` Test (`revision-2` Point 2)
 
 Our closed-form `erfcx`/`wofz` Gaussian Uehling kernel matches direct real-axis quadrature to `max_rel = 4.895e-16` and the point-nucleus limit to `2.667e-10`. Across $\theta = 0.35, 0.45, 0.55$ at $Z = 175$:
 - `Ue = -0.031971 + 1.3838e-4 i`, `-0.031971 + 1.3836e-4 i`, `-0.031971 + 1.3832e-4 i` (`R_Ue = +45.8`).
 - `pole = +0.024903 - 2.0032e-4 i`, `+0.024903 - 2.0037e-4 i`, `+0.024903 - 2.0033e-4 i` (`pole/(s*Re) = 1.859`).
 
-| $Z$ | $R_{1s}^{\rm Tab.I}$ | $\mathrm{Re}\,\Delta E_{\rm Ue}$ | $\mathrm{Im}\,\Delta E_{\rm Ue}$ | $\mathcal{R}_{\rm Ue}$ | $\mathrm{Re}\,\Delta E_{\rm pole}$ | $\mathrm{Re}\,\mathrm{WK}_{\rm quad}$ | $\mathrm{Re}\,\mathrm{SE}_{\rm inf}$ | Phys. fixed-$Z$ [%] | CS-pole excess [%] | Sum [%] | Screen. [%] |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 175 | 65.3 | $-0.03197$ | $+1.384\times 10^{-4}$ | $+45.8$ | $+0.02490$ | $+0.00378$ | $+0.02423$ | $+4.14$ | $-22.35$ | $-18.21$ | $+6.91$ |
-| 180 | 24.5 | $-0.03885$ | $+5.207\times 10^{-4}$ | $+18.6$ | $+0.02909$ | $+0.00512$ | $+0.02772$ | $+2.10$ | $-8.18$ | $-6.09$ | $+5.74$ |
-| 185* | 13.6 | $-0.04628$ | $+8.940\times 10^{-4}$ | $+11.3$ | $+0.03364$ | $+0.00687$ | $+0.02981$ | $+1.71$ | $-4.61$ | $-2.89$ | $+5.30$ |
-| 190* | 7.7 | $-0.05404$ | $+1.234\times 10^{-3}$ | $+8.2$ | $+0.03833$ | $+0.00912$ | $+0.02285$ | $+2.44$ | $-3.10$ | $-0.66$ | $+5.08$ |
+To eliminate circularity, **$\mathrm{Re}\,\Delta E_{\rm SE}$ is extracted completely independently of Table I** using 600-dpi tick-calibrated digitization of Fig. 3 (left panel, axis-tick residual `1.1e-5 m_e c^2`, conservative uncertainty `±1.0e-4 m_e c^2`; validated on the right panel against Table I to `0.0%–0.9%`):
+$$\mathrm{Re}\,\Delta E_{\rm SE}^{\rm (indep)} = \mathrm{Re}(\mathrm{SE}+\mathrm{VP})_{\rm Fig.3} - \mathrm{Re}\,\Delta E_{\rm Ue} - \mathrm{Re}\,\Delta E_{\rm WK}^{\rm (quad)}.$$
+We then forward-predict $\mathcal{R}_{1s}^{\rm pred}$ and compare against Table I (non-zero residuals reported):
 
-*\*Above $Z_{\rm cr}(2p_{1/2}) = 182.11$, the submerged $2p_{1/2}\leftrightarrow 1s_{1/2}$ exchange pole enters `1s1/2`, explaining the dip in single-pole-inferred $\mathrm{Re}\,\mathrm{SE}_{\rm inf}$ for $Z \ge 190$.* At $Z = 175$, $\mathrm{Re}\,I_C = 4.919$, $\mathrm{Re}\,I_M = 1.506$, $E_{1\gamma}(1s^2) = +0.04689$. At $Z = 171$, the CS-pole excess drives the linearized width factor `1 + Im(SE+VP)/Im(E_D) = -2.347 < 0`, confirming it is unphysical if interpreted as a decay-width correction.
+| $Z$ | $\mathrm{Re}(\mathrm{SE}+\mathrm{VP})_{\rm Fig.3}$ | $\mathrm{Re}\,\Delta E_{\rm SE}^{\rm indep}$ | $\mathcal{R}_{1s}^{\rm pred}$ ($\pm$Fig.3 $\pm$WK20%) | $\mathcal{R}_{1s}^{\rm Tab.I}$ | Rel. diff [%] | Phys. fixed-$Z$ [%] | CS-pole excess [%] | Indep. sum [%] | Tab.I total [%] | Diff [pp] |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 175 | $-0.003882$ | $+0.02431$ | `65.42` ($\pm 0.14\,\pm 1.08$) | `65.3` | `+0.18` | `+4.05` | `-22.35` | `-18.29` | `-18.21` | `-0.08` |
+| 180 | $-0.006259$ | $+0.02747$ | `24.38` ($\pm 0.05\,\pm 0.49$) | `24.5` | `-0.50` | `+2.19` | `-8.18` | `-6.00` | `-6.09` | `+0.09` |
+| 185* | $-0.009193$ | $+0.03021$ | `13.70` ($\pm 0.02\,\pm 0.34$) | `13.6` | `+0.73` | `+1.64` | `-4.61` | `-2.97` | `-2.89` | `-0.07` |
+| 190* | $-0.012610$ | $+0.03231$ | `9.13` ($\pm 0.02\,\pm 0.28$) | `7.7` | `+18.58` | `+1.39` | `-3.10` | `-1.71` | `-0.66` | `-1.04` |
+| 195* | $-0.016486$ | $+0.03353$ | `6.65` ($\pm 0.01\,\pm 0.25$) | `5.1` | `+30.30` | `+1.26` | `-2.29` | `-1.03` | `+0.10` | `-1.13` |
+| 200* | $-0.020678$ | $+0.03380$ | `5.09` ($\pm 0.01\,\pm 0.24$) | `3.9` | `+30.41` | `+1.18` | `-1.79` | `-0.61` | `+0.26` | `-0.87` |
+
+*\*Above $Z_{\rm cr}(2p_{1/2}) = 182.11$, the submerged $2p_{1/2}\leftrightarrow 1s_{1/2}$ exchange pole enters $1s_{1/2}$, causing the single-pole forward prediction to diverge cleanly from Table I for $Z \ge 190$.* At $Z = 175$, $\mathrm{Re}\,I_C = 4.919$, $\mathrm{Re}\,I_M = 1.506$, $E_{1\gamma}(1s^2) = +0.04689$, and the Table-I-independent physical fixed-$Z$ shift is `+4.05% ± 0.10%` (independent of WK extrapolation). At $Z = 171$, the CS-pole excess drives the linearized width factor `1 + Im(SE+VP)/Im(E_D) = -2.347 < 0`, confirming it is unphysical if interpreted as a decay-width correction.
 
 ---
 
-## Theorem 4 — Consistent Non-Uniformity Atlas
+## Theorem 4 — Consistent Non-Uniformity Atlas & Screening WKB Derivation
 
-Short-range WKB barrier integrals $\int_{r_1}^\infty r^{-p}/\sqrt{r^{-1}}\,dr$ converge iff $p > 3/2$ (AMM $p=2$: $2/\sqrt{r_1}$; Lamb $p=3$: $2/(3r_1^{3/2})$; WK $p=5$: $2/(7r_1^{7/2})$; Uehling: $e^{-2r}$). Exact breakdown scales (80-dps Arb, Model A, $\delta E_{\rm rad}(Z_{\rm cr}) \approx -0.9894\,\mathrm{keV}$, $\delta Z_{\rm cr} = -0.03125$):
-- Matched-$\Delta$ $e^-e^+$ screening: $\Delta_{\rm scr}^* = 2\pi^2\alpha^2 = 1.0511\times 10^{-3}\,m_e c^2 = 0.5371\,\mathrm{keV}$ (CODATA 2018 vs 2022 rel diff `1.36e-9`).
-- Physical fixed-$Z$ radiative shift: $\Delta_D^* = 0.03046\,m_e c^2 = 15.5666\,\mathrm{keV}$ (sensitivity across $\delta E_{\rm rad} \in [-0.5, -2.0]\,\mathrm{keV}$: `9.88` to `24.89 keV`).
-- Restricted one-particle residual $Z_{\rm cr}$ shift: $\Delta_{\rm res}^* = 2\pi^2(\alpha\,\delta Z_{\rm cr})^2 = 0.5245\,\mathrm{eV}$.
-- Non-Hermitian CS-pole residue artifact (not in `[2]`/`[4]`): $\Delta_{\rm CS}^* = 85.45\,\mathrm{keV}$.
+Short-range WKB barrier integrals $\int_{r_1}^\infty r^{-p}/\sqrt{r^{-1}}\,dr$ converge iff $p > 3/2$ (AMM $p=2$: $2/\sqrt{r_1}$; Lamb $p=3$: $2/(3r_1^{3/2})$; WK $p=5$: $2/(7r_1^{7/2})$; Uehling: $e^{-2r}$).
+
+**Derivation of the asymptotic screening factor $\exp(+2\pi\alpha/v)$:** From the relativistic Coulomb WKB tunneling exponent $2\pi\eta_Z(\Delta) = 2\pi Z\alpha/v(\Delta)$, $v(\Delta) = \sqrt{2\Delta + \Delta^2}/(1+\Delta)$ (Popov 1971; Zel'dovich & Popov 1972; Voskresensky `arXiv:2102.07182`, Eqs. (84) & (110)), the created localized $1s_{1/2}$ electron reduces the nuclear charge felt by the escaping positron at $r \gg \langle r_{1s}\rangle$ from $Z$ to $Z - 1$. At matched physical detuning $\Delta$, SymPy verifies:
+$$-2\pi\eta_{Z-1}(\Delta) - \bigl(-2\pi\eta_Z(\Delta)\bigr) = +\frac{2\pi\alpha}{v(\Delta)} \implies \frac{\Gamma_{Z-1}^{\rm WKB}(\Delta)}{\Gamma_Z^{\rm WKB}(\Delta)} = \exp\!\left(+\frac{2\pi\alpha}{v(\Delta)}\right).$$
+Setting $2\pi\alpha/v(\Delta_{\rm scr}^*) = 1$ gives the nonrelativistic limit $\Delta_{\rm scr}^* = 2\pi^2\alpha^2$ (exact relativistic root $1/\sqrt{1-(2\pi\alpha)^2}-1 = 0.5380\,\mathrm{keV}$). **Important finite-radius caveat:** This is the *static asymptotic* ($r_{\rm turn} = Z\alpha/\Delta \gg \langle r_{1s}\rangle$) barrier-screening shift — distinct from the free-wave attractive Sommerfeld prefactor and omitting dynamical $e^-e^+$ ladder QED. Direct numerical WKB integration using the actual Model A critical $1s_{1/2}$ radial density $\Phi_{1s}(r)$ yields:
+- $\Delta = 0.01$ ($r_2 = 123.6$): `exact/asymp = 0.7810` (`1s-WKB = +29.06%` vs `asymp = +38.63%`);
+- $\Delta = 0.05$ ($r_2 = 24.7$): `exact/asymp = 0.5182` (`+8.10%` vs `+16.23%`);
+- $\Delta = 0.10$ ($r_2 = 12.4$): `exact/asymp = 0.3313` (`+3.71%` vs `+11.63%`);
+- $\Delta = 0.3743$ ($Z = 175$, $r_2 = 3.30$): `exact/asymp = -0.1844` (`-1.22%` vs `+6.91%`).
+
+Thus `+6.91%` at $Z = 175$ is strictly an **asymptotic point-screened estimate**, not a finite-$1s$ or full-QED value: at $Z = 175$, $r_2 = 3.30\,\lambdabar_C$ is comparable to $\langle r_{1s}\rangle$ and the inner-barrier $\sqrt{(Z\alpha)^2 - 1}$ shift competes with $1/v$.
+
+Exact breakdown scales (80-dps Arb, Model A, 600-dpi interpolated $\delta E_{\rm rad}(Z_{\rm cr}) = -0.001965\,m_e c^2 = -1.0043\,\mathrm{keV}$, $\delta Z_{\rm cr} = -0.03172$):
+- Asymptotic $Z \to Z - 1$ screening: $\Delta_{\rm scr}^* = 2\pi^2\alpha^2 = 1.0511\times 10^{-3}\,m_e c^2 = 0.5371\,\mathrm{keV}$ (exact relativistic `0.5380 keV`; CODATA 2018 vs 2022 rel diff `1.36e-9`).
+- Physical fixed-$Z$ radiative shift: $\Delta_D^* = 0.03077\,m_e c^2 = 15.7229\,\mathrm{keV}$ (sensitivity across $\delta E_{\rm rad} \in [-0.5, -2.0]\,\mathrm{keV}$: `9.88` to `24.89 keV`).
+- Restricted one-particle residual $Z_{\rm cr}$ shift: $\Delta_{\rm res}^* = 2\pi^2(\alpha\,\delta Z_{\rm cr})^2 = 0.5404\,\mathrm{eV}$.
+- Non-Hermitian CS-pole residue artifact (absent in `[2]`/`[4]`): $\Delta_{\rm CS}^* = 85.45\,\mathrm{keV}$.
 
 Full 10-point detuning table ($\Delta = 10^{-6}$ to $0.3\,m_e c^2$) is stored in `data/results_t4.json`.

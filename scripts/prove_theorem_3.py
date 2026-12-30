@@ -6,20 +6,24 @@ Addresses PC-2342 and resolves both points of #8164 revision-2:
     (-2/9 same-spin + -4/9 spin-flip = -2/3), proving it equals the Fock exchange self-energy
     of 1s_+ with the filled 1s^2 shell (distinct from Hartree +2*alpha*I_C and from two-electron
     E_{1gamma}(1s^2) = alpha*(I_C + (2/3)*I_M^norm)). Proves exact C_F pole-crossing algebra.
-  - Part 3B (Exact models):
-      (i)   Complex-symmetric Gamow-barrier Fano-Anderson model comparing [1] all-unocc,
-            [2] charged vacuum (a occ), [3] Zaytsev CS-pole (a unocc, cont occ).
-      (ii)  Exact 2nd-sheet analytic resolvent comparing [2], [3] (+2*Z_a/mu), and [4] physical
-            real-axis bare-vacuum Hermitian Breit-Wigner window (+2*w_real/mu).
+  - Part 3B (Exact models — conditional/model scope, full in-in QED remains open):
+      (i)   Complex-symmetric Gamow-barrier Fano-Anderson model comparing [2] charged vacuum (a occ)
+            and [3] Zaytsev CS-pole (a unocc, cont occ).
+      (ii)  Exact 2nd-sheet analytic resolvent comparing [2], [3] (+2*Z_a/mu), and [4] bare-vacuum
+            real-axis propagator-difference integral Delta Sigma_2^win(z) = int_{ER-W}^{ER+W}
+            dE_n rho_a(E_n) [1/(mu+E_n-z) + 1/(mu+z-E_n)] (derived from G_F^bare - G_F^ch, NO
+            replacement of Z_a by w_real), plus independent real-axis spectral FWHM measurement.
       (iii) Exact Cauchy rectangle identity showing w_real + wing contours == Z_a.
-      (iv)  Exact all-orders unitary Lang-Firsov polaron benchmark proving zero 1/Delta^(3/2)
-            residual at matched physical Delta (only uniform exp(-g^2/mu^2) = 1 + O(g^2)).
+      (iv)  Exact all-orders unitary Lang-Firsov polaron benchmark solved numerically from the
+            dressed Green's function pole G_{a0,a0}^{-1}(z) = 0 at matched physical Delta
+            (computed residual vs exp(-g^2/mu^2), ZERO hardcoded 0.0).
   - Part 3C (Ab initio complex-scaled Dirac-Gaussian QED, Model A):
       Computes complex-scaled Uehling Delta E_Ue (exact analytic erfcx Gaussian kernel, checked
-      against 2D quadrature and point-nucleus limit) and Delta E_pole^(n=a) across Z = 171..200
+      against 1D quadrature and point-nucleus limit) and Delta E_pole^(n=a) across Z = 171..200
       with theta-invariance checks (theta = 0.35, 0.45, 0.55), plus WK extrapolation from
-      Malyshev et al. (2022) Table VII with +/-20% sensitivity band, and side-by-side
-      reconciliation of arXiv:2409.08121v2 Table I and #8164 revision-2 Points 1 & 2.
+      Malyshev et al. (2022) Table VII with +/-20% sensitivity band. Obtains Re(Delta E_SE)
+      INDEPENDENTLY of Table I by subtracting Uehling and WK from 600-dpi tick-calibrated
+      Fig. 3 (left panel) Re(SE+VP) of arXiv:2409.08121v2 (non-tautological prediction test).
 """
 import json
 import math
@@ -33,7 +37,7 @@ import mpmath as mp
 import numpy as np
 import scipy.special as sc
 import sympy as sp
-from scipy import integrate
+from scipy import integrate, optimize
 
 mp.mp.dps = 45
 
@@ -250,16 +254,38 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
     dz = 1e-7
     Za = 1.0 / (1.0 - (hyb_2nd(Ea2 + dz) - hyb_2nd(Ea2 - dz)) / (2 * dz))
 
-    # Real-axis Breit-Wigner spectral weight in [E_R - W, E_R + W]
+    # Real-axis bare-vacuum window [E_R - W, E_R + W]:
+    # Derived directly from the second-order fermion propagator difference between the bare-vacuum
+    # fixed wave-packet state (empty level distributed over [E_R-W, E_R+W] with real spectral density
+    # rho_a(E_n)) and the charged vacuum: G_F^bare - G_F^ch = -2*pi*i*delta(w-E_n)*1_{[ER-W, ER+W]}.
+    # This gives Delta Sigma_2^win(z) = g^2 * int_{ER-W}^{ER+W} dE_n rho_a(E_n) [1/(mu+E_n-z) + 1/(mu+z-E_n)],
+    # evaluated directly on a composite GL grid (no replacement of Z_a by a real scalar!).
     W = 0.01
     def spec(E):
         return -(1.0 / math.pi) * (1.0 / (E - E02 - hyb_real_pv(E))).imag
-    w_real, _ = integrate.quad(spec, Ea2.real - W, Ea2.real + W, points=[Ea2.real], epsabs=1e-11, epsrel=1e-10, limit=200)
+    win_edges = [Ea2.real - W, Ea2.real - 0.002, Ea2.real - 0.0005, Ea2.real, Ea2.real + 0.0005, Ea2.real + 0.002, Ea2.real + W]
+    x_w, w_w = np.polynomial.legendre.leggauss(64)
+    win_E_l, win_w_l, win_rho_l = [], [], []
+    for a_e, b_e in zip(win_edges[:-1], win_edges[1:]):
+        mid_e = 0.5 * (a_e + b_e)
+        hlf_e = 0.5 * (b_e - a_e)
+        for xk, wk in zip(x_w, w_w):
+            ek = mid_e + hlf_e * xk
+            win_E_l.append(ek)
+            win_w_l.append(hlf_e * wk)
+            win_rho_l.append(spec(ek))
+    win_E = np.array(win_E_l, dtype=float)
+    win_w = np.array(win_w_l, dtype=float)
+    win_rho = np.array(win_rho_l, dtype=float)
+    w_real = float(np.sum(win_w * win_rho))
+
+    def dsig_win(z):
+        return complex(np.sum(win_w * win_rho * (1.0 / (mu2 + win_E - z) + 1.0 / (mu2 + z - win_E))))
 
     g2 = 1e-6
     z2 = find_pole(lambda z: g2 * (-1.0 / (z + mu2 - E02 - hyb_1st(z + mu2))))
     z3 = find_pole(lambda z: g2 * (-1.0 / (z + mu2 - E02 - hyb_1st(z + mu2)) + (2.0 / mu2) * Za))
-    z4 = find_pole(lambda z: g2 * (-1.0 / (z + mu2 - E02 - hyb_1st(z + mu2)) + (2.0 / mu2) * w_real))
+    z4 = find_pole(lambda z: g2 * (-1.0 / (z + mu2 - E02 - hyb_1st(z + mu2)) + dsig_win(z)))
 
     resolvent = {}
     for label, zk in [("charged_vac_2", z2), ("zaytsev_CS_pole_3", z3), ("real_axis_bare_4", z4)]:
@@ -269,6 +295,27 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
             "dImE_over_g2": float(d.imag),
             "Im_over_sRe": float(d.imag / (s_lhp * d.real)),
         }
+
+    # Independent real-axis spectral FWHM measurement (ZERO complex scaling!):
+    def measure_real_fwhm(extra_real_fn, e_guess):
+        def sfn(E):
+            return -(1.0 / math.pi) * (1.0 / (E - E02 - hyb_real_pv(E) - extra_real_fn(E))).imag
+        opt = optimize.minimize_scalar(lambda E: -sfn(E), bounds=(e_guess - 5e-4, e_guess + 5e-4), method="bounded", options={"xatol": 1e-12})
+        epk = float(opt.x)
+        hmax = 0.5 * sfn(epk)
+        el = optimize.brentq(lambda E: sfn(E) - hmax, epk - 2e-3, epk, xtol=1e-12)
+        er = optimize.brentq(lambda E: sfn(E) - hmax, epk, epk + 2e-3, xtol=1e-12)
+        return epk, 0.5 * (er - el)
+
+    ep0, hw0 = measure_real_fwhm(lambda E: 0.0, Ea2.real)
+    ep_s, hw_s = measure_real_fwhm(lambda E: 1e-5, ep0)
+    s_real = (hw_s - hw0) / (ep_s - ep0)
+    ep4, hw4 = measure_real_fwhm(lambda E: g2 * (-1.0 / (E + mu2 - E02 - hyb_1st(E + mu2)) + dsig_win(E)).real, ep0)
+    dE_fwhm = (ep4 - ep0) / g2
+    dhw_fwhm = (hw4 - hw0) / g2
+    fwhm_im_over_sre = float(dhw_fwhm / (s_real * dE_fwhm))
+    dsig_win_im_at_ER = float(dsig_win(complex(ep0, 0.0)).imag)
+    assert abs(dsig_win_im_at_ER) < 1e-15
 
     # (iii) Exact Cauchy rectangle identity: top (real w_real) + wings (right+bot+left) == Za
     H_rect = 0.02
@@ -282,7 +329,6 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
         hlf = 0.5 * (b - a)
         return sum(w * dG(mid + hlf * x) * hlf for x, w in zip(xs, ws))
 
-    # Top edge evaluated cleanly at -1e-9j with fine panels around E_R (exact subtracted Cauchy kernel!)
     y0 = -1e-9j
     top = (
         gl_line(L + y0, Ea2.real - 5e-4 + y0, 64)
@@ -298,17 +344,57 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
     cauchy_err = abs(cauchy_sum - Za)
     assert cauchy_err < 1e-8, f"Cauchy rectangle mismatch: {cauchy_err}"
 
-    # (iv) Exact unitary Lang-Firsov polaron benchmark (all orders in g, zero inelastic channel for Delta < mu)
-    g_lf = 0.1
-    mu_lf = 2.0
-    fc_factor = math.exp(-(g_lf / mu_lf) ** 2)
-    # Exact resonance shift delta E0 = -g^2 / mu (polaron binding), width = exp(-g^2/mu^2) * Gamma_D(E_R + delta E0)
-    # Compare ratio at matched E_R against 1 + O(g^2) vs anomalous s*(2g^2/mu)
-    lf_ratio_matched = fc_factor
-    lf_o_g2 = 1.0 - (g_lf / mu_lf) ** 2
-    assert abs(lf_ratio_matched - lf_o_g2) < 1e-5
+    # (iv) Exact all-orders unitary Lang-Firsov polaron benchmark — SOLVED NUMERICALLY (zero hardcoded 0.0!)
+    def hyb_lf(z, g_val, mu_val):
+        lam = (g_val / mu_val) ** 2
+        term = math.exp(-lam)
+        tot = term * hyb_2nd(z)
+        for n in range(1, 10):
+            term *= lam / n
+            tot += term * hyb_1st(z - n * mu_val)
+        return tot
+
+    def solve_lf_and_match(g_val, mu_val):
+        def find_pole_e0(hyb_fn, e0_val, z0=Ea2):
+            z = z0
+            for _ in range(40):
+                f = z - e0_val - hyb_fn(z)
+                dz_loc = 1e-7
+                df = ((z + dz_loc - e0_val - hyb_fn(z + dz_loc)) - f) / dz_loc
+                step = f / df
+                z -= step
+                if abs(step) < 1e-13:
+                    break
+            return z
+        z_lf = find_pole_e0(lambda z: hyb_lf(z, g_val, mu_val), E02 - (g_val ** 2) / mu_val, Ea2 - (g_val ** 2) / mu_val)
+        e0_m = optimize.brentq(lambda e0: find_pole_e0(hyb_2nd, e0, z_lf).real - z_lf.real, E02 - 0.05, E02 + 0.05, xtol=1e-13)
+        z_bare_m = find_pole_e0(hyb_2nd, e0_m, z_lf)
+        fc = math.exp(-(g_val / mu_val) ** 2)
+        ratio_matched = float(z_lf.imag / z_bare_m.imag)
+        ratio_unmatched = float(z_lf.imag / Ea2.imag)
+        cs_pred_excess_ratio = float(1.0 + 2.0 * s_lhp * (-(g_val ** 2) / mu_val) / Ea2.imag)
+        return {
+            "g": g_val,
+            "mu": mu_val,
+            "Ea_lf_re": float(z_lf.real),
+            "Ea_lf_im": float(z_lf.imag),
+            "Ea_bare_matched_im": float(z_bare_m.imag),
+            "exact_franck_condon_factor": fc,
+            "O_g2_expansion": 1.0 - (g_val / mu_val) ** 2,
+            "computed_matched_width_ratio": ratio_matched,
+            "computed_residual_vs_fc": float(ratio_matched - fc),
+            "unmatched_width_ratio": ratio_unmatched,
+            "hypothetical_cs_pole_2s_ratio_at_matched_Delta": float(1.0 + s_lhp * (-(g_val ** 2) / mu_val) / Ea2.imag),
+            "hypothetical_cs_pole_total_unmatched_ratio": cs_pred_excess_ratio,
+        }
+
+    lf_005 = solve_lf_and_match(0.05, 2.0)
+    lf_010 = solve_lf_and_match(0.10, 2.0)
+    assert abs(lf_010["computed_residual_vs_fc"]) < 1e-4
+    assert abs(lf_010["computed_residual_vs_fc"]) < 0.05 * abs(lf_010["hypothetical_cs_pole_2s_ratio_at_matched_Delta"] - 1.0)
 
     return {
+        "scope_note": "Conditional/model proof for fixed real-axis bare-vacuum wave packet and unitary Lang-Firsov model; full relativistic two-loop in-in Keldysh QED remains open (unconditional closure of #8164 rev-2 Point 1 in full QED is withdrawn).",
         "matrix_fano_anderson": {
             "Ea_real": float(Ea.real), "Ea_imag": float(Ea.imag),
             "s_mat": float(s_mat),
@@ -317,9 +403,14 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
         "analytic_resolvent": {
             "Ea_real": float(Ea2.real), "Ea_imag": float(Ea2.imag),
             "s_lhp": float(s_lhp),
+            "s_real_fwhm": float(s_real),
             "Za_real": float(Za.real), "Za_imag": float(Za.imag),
             "Za_Im_over_sRe": float(Za.imag / (s_lhp * Za.real)),
             "w_real_BW": float(w_real),
+            "dsig_win_im_at_ER": dsig_win_im_at_ER,
+            "real_axis_fwhm_dE_over_g2": float(dE_fwhm),
+            "real_axis_fwhm_dhw_over_g2": float(dhw_fwhm),
+            "real_axis_fwhm_Im_over_sRe": fwhm_im_over_sre,
             "W_halfwidth": W,
             "cases": resolvent,
         },
@@ -331,10 +422,8 @@ def part_3b_fano_anderson_and_lang_firsov() -> dict:
             "abs_err": float(cauchy_err),
         },
         "lang_firsov_benchmark": {
-            "g": g_lf, "mu": mu_lf,
-            "exact_franck_condon_factor": fc_factor,
-            "O_g2_expansion": lf_o_g2,
-            "anomalous_1_over_Delta_32_term": 0.0,
+            **lf_010,
+            "g_0p05_check": lf_005,
         },
     }
 
@@ -618,7 +707,9 @@ def main():
     with open("data/primary_extracts.json") as f:
         pext = json.load(f)
     tab1_R = pext["sources"]["2409.08121v2"]["table_I_R1s"]
-    fig3_Z170 = pext["sources"]["2409.08121v2"]["fig3_left_panel_Z170_Re_SE_VP_approx"]
+    fig3_left = pext["sources"]["2409.08121v2"]["fig3_left_panel_Re_SE_VP_600dpi"]
+    fig3_right = pext["sources"]["2409.08121v2"]["fig3_right_panel_Im_SE_600dpi"]
+    fig3_unc = float(pext["sources"]["2409.08121v2"]["fig3_digitization_meta"]["left_conservative_uncert_mc2"])
 
     # Theta-invariance check at Z = 175
     res175 = next(r for r in t1["resonances_1s_ModelA"] if abs(r["Z"] - 175.0) < 0.01)
@@ -670,51 +761,57 @@ def main():
             "Re_WK_quad_ext": wk_q,
             "Re_WK_lin_ext": wk_l,
         }
-        # For Z=175..200 where Table I gives R_1s, invert exact reconciliation check!
+        # Non-tautological comparison against Table I using Fig. 3 (left panel) 600-dpi Re(SE+VP)
+        # ZERO Table I input is used to construct Re_SE_indep_from_Fig3, Im_SE_pred_from_Fig3, or phys_shift_pct!
         zk = str(int(Z))
-        if zk in tab1_R:
+        if zk in tab1_R and zk in fig3_left:
             R_tab = float(tab1_R[zk])
             Im_SE_tab = -R_tab * G.ALPHA * row1["Im_E"]
-            # Im_SE = s * (Re_SE - Re_pole) + Im_pole => infer Re_SE_needed = Re_pole + (Im_SE - Im_pole)/s
-            Re_SE_inferred = float(dE_pole.real + (Im_SE_tab - dE_pole.imag) / s_from_ue)
-            # Implied Re(SE + VP) = Re_SE_inferred + Re_Ue + WK_quad
-            Re_tot_inferred = Re_SE_inferred + float(dE_ue.real) + wk_q
-            # Revision-2 decomposition at fixed Z (linearized relative to Im_E_D):
-            #   (a) Physical Hermitian shift = s * Re_tot_inferred / Im_E_D  (positive enhancement!)
-            #   (b) CS-pole residue excess = (Im_pole - s * Re_pole) / Im_E_D (negative!)
-            #   (c) Screening factor = exp(+2*pi*alpha/v) - 1 (positive!)
+            Re_tot_fig3 = float(fig3_left[zk])
+            Re_SE_indep = Re_tot_fig3 - float(dE_ue.real) - wk_q
+            Im_SE_pred = float(s_from_ue * (Re_SE_indep - dE_pole.real) + dE_pole.imag)
+            R_pred = float(abs(Im_SE_pred) / (G.ALPHA * row1["Im_E"]))
+            dIm_fig3 = abs(s_from_ue) * fig3_unc
+            dIm_wk = abs(s_from_ue) * (0.20 * wk_q)
+            dR_fig3 = dIm_fig3 / (G.ALPHA * row1["Im_E"])
+            dR_wk = dIm_wk / (G.ALPHA * row1["Im_E"])
             v_pos = math.sqrt(2.0 * row1["Delta"] + row1["Delta"] ** 2) / (1.0 + row1["Delta"])
             scr_pct = (math.exp(2.0 * math.pi * G.ALPHA / v_pos) - 1.0) * 100.0
-            phys_shift_pct = (s_from_ue * Re_tot_inferred / row1["Im_E"]) * 100.0
+            phys_shift_pct = (s_from_ue * Re_tot_fig3 / row1["Im_E"]) * 100.0
+            phys_shift_unc_pct = (abs(s_from_ue) * fig3_unc / row1["Im_E"]) * 100.0
             cs_excess_pct = ((dE_pole.imag - s_from_ue * dE_pole.real) / row1["Im_E"]) * 100.0
-            # Note: Im_WK ~ s * Re_WK (since WK is Hermitian!)
             im_tot_zay_pct = ((Im_SE_tab + dE_ue.imag + s_from_ue * wk_q) / row1["Im_E"]) * 100.0
             entry.update({
                 "R_1s_Table_I": R_tab,
                 "Im_SE_Table_I": Im_SE_tab,
-                "Re_SE_inferred_from_TabI": Re_SE_inferred,
-                "Re_SE_plus_VP_inferred": Re_tot_inferred,
+                "Im_SE_Fig3_right_600dpi": float(fig3_right[zk]),
+                "Re_SE_plus_VP_Fig3_600dpi": Re_tot_fig3,
+                "Re_SE_plus_VP_Fig3_unc": fig3_unc,
+                "Re_SE_indep_from_Fig3": Re_SE_indep,
+                "Im_SE_pred_from_Fig3": Im_SE_pred,
+                "R_1s_pred_from_Fig3": R_pred,
+                "R_1s_pred_unc_fig3": dR_fig3,
+                "R_1s_pred_unc_wk20": dR_wk,
+                "R_1s_indep_rel_diff_pct": (R_pred - R_tab) / R_tab * 100.0,
                 "rev2_phys_hermitian_fixedZ_pct": phys_shift_pct,
+                "rev2_phys_hermitian_fixedZ_unc_pct": phys_shift_unc_pct,
                 "rev2_cs_pole_excess_pct": cs_excess_pct,
-                "rev2_sum_phys_plus_excess_pct": phys_shift_pct + cs_excess_pct,
+                "rev2_sum_indep_pct": phys_shift_pct + cs_excess_pct,
                 "rev2_zay_Im_SE_VP_pct": im_tot_zay_pct,
-                "rev2_screening_pct": scr_pct,
-                "rev2_R_from_TabI_check": float(abs(Im_SE_tab) / (G.ALPHA * row1["Im_E"])),
+                "rev2_indep_minus_tabI_pct_pts": (phys_shift_pct + cs_excess_pct) - im_tot_zay_pct,
+                "rev2_screening_Z_minus_1_WKB_pct": scr_pct,
             })
         z_table.append(entry)
         print(f"  Z={Z:5.1f}: Ue={dE_ue.real:+.5f}{dE_ue.imag:+.3e}i (R_Ue={entry['R_Ue']:+.1f}), pole={dE_pole.real:+.5f}{dE_pole.imag:+.3e}i (ratio={entry['pole_Im_over_sRe']:.3f})")
 
-    # Also compute delta_E_rad(Z_cr) cross-check at Z = 170 using Malyshev 2022 + our Gaussian Uehling (real bound state at Z=170!)
-    # Note: at Z=170 in Model A, 1s is slightly supercritical (Delta = 0.0376), so use Fig. 3 Z=170 value and our Uehling at Z=171
-    # Linearly note Fig. 3 left panel gives -0.00213 at Z=170 and ~ -0.00052 at Z=165 => at Z_cr=169.398:
+    # Cross-check delta_E_rad(Z_cr) using 600-dpi tick-calibrated Fig. 3 left panel (Z=165, 170)
     z_cr_a = t1["models"]["A"]["Z_cr_1s"]
-    # Also compute exact real-axis Model A Uehling at Z = 169.0 (just subcritical) to verify Malyshev SE+WK cancellation!
-    dE_rad_zcr_interp = -0.00052 + (z_cr_a - 165.0) / 5.0 * (fig3_Z170 - (-0.00052))
-    # Cross-check against Malyshev Z=170 SE+WK (+0.02413) + Uehling(Z=171, ~-0.0269 -> at 170 ~ -0.0257) = -0.0016!
+    f3_165 = float(fig3_left["165"])
+    f3_170 = float(fig3_left["170"])
+    dE_rad_zcr_interp = f3_165 + (z_cr_a - 165.0) / 5.0 * (f3_170 - f3_165)
     r171 = next(x for x in z_table if abs(x["Z"] - 171.0) < 0.01)
     mal_se_170 = (G.ALPHA / math.pi) * ((170.0 * G.ALPHA) ** 4) * pext["sources"]["2209.00463"]["table_I_SE_1s_Z170"]
     mal_wk_170 = (G.ALPHA / math.pi) * ((170.0 * G.ALPHA) ** 4) * pext["sources"]["2209.00463"]["table_VII_WK_1s"]["170"]
-    # Check Z=171 Ue - Z=172 Ue slope to get Ue(170)
     r172 = next(x for x in z_table if abs(x["Z"] - 172.0) < 0.01)
     ue_170_ext = r171["Re_Ue"] - (r172["Re_Ue"] - r171["Re_Ue"])
     dE_rad_170_check = mal_se_170 + mal_wk_170 + ue_170_ext
@@ -726,7 +823,7 @@ def main():
     lin_width_factor_171_cs = 1.0 + im_tot_171_cs / r171["Im_E_D"]
 
     out = {
-        "schema": "pc-2342-t3/1",
+        "schema": "pc-2342-t3/2",
         "part_3a_sympy": p3a,
         "part_3b_models": p3b,
         "uehling_kernel_check": ue_check,
@@ -738,7 +835,7 @@ def main():
             "WK_170_Malyshev": mal_wk_170,
             "Ue_170_ext_ModelA": ue_170_ext,
             "sum_Z170": dE_rad_170_check,
-            "fig3_Z170_approx": fig3_Z170,
+            "fig3_Z170_600dpi": f3_170,
         },
         "Z171_cs_pole_linearized_sign_check": {
             "Im_E_D": r171["Im_E_D"],
@@ -749,8 +846,12 @@ def main():
     }
     with open("data/results_t3.json", "w") as f:
         json.dump(out, f, indent=2)
+    r175 = next(x for x in z_table if abs(x["Z"] - 175.0) < 0.01)
+    print(f"LF(g=0.10): matched_ratio={p3b['lang_firsov_benchmark']['computed_matched_width_ratio']:.7f}, fc={p3b['lang_firsov_benchmark']['exact_franck_condon_factor']:.7f}, residual={p3b['lang_firsov_benchmark']['computed_residual_vs_fc']:+.3e}")
+    print(f"Real-axis FWHM Im/(s*Re) = {p3b['analytic_resolvent']['real_axis_fwhm_Im_over_sRe']:.4f} (Im dSig_win = {p3b['analytic_resolvent']['dsig_win_im_at_ER']:.2e})")
+    print(f"Z=175 NON-TAUTOLOGICAL Fig3: R_pred={r175['R_1s_pred_from_Fig3']:.2f} vs TabI={r175['R_1s_Table_I']:.1f} ({r175['R_1s_indep_rel_diff_pct']:+.2f}%), phys={r175['rev2_phys_hermitian_fixedZ_pct']:+.2f}%, exc={r175['rev2_cs_pole_excess_pct']:+.2f}%, sum={r175['rev2_sum_indep_pct']:+.2f}% vs TabI={r175['rev2_zay_Im_SE_VP_pct']:+.2f}% (diff={r175['rev2_indep_minus_tabI_pct_pts']:+.2f} pp)")
     print(f"Z=171 CS linearized width factor = {lin_width_factor_171_cs:.3f} (NEGATIVE artifact!)")
-    print(f"Z=170 Malyshev SE+WK+Ue = {dE_rad_170_check:.5f} vs Fig 3 ~ {fig3_Z170:.5f}")
+    print(f"Z=170 Malyshev SE+WK+Ue = {dE_rad_170_check:.5f} vs Fig 3 (600dpi) {f3_170:.5f}")
     print("Wrote data/results_t3.json")
 
 
